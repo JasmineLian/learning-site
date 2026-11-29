@@ -124,6 +124,11 @@ input,textarea,select{font:inherit;color:inherit}
 .slides:fullscreen .sl-stage{flex:1;background:#000}
 .slides:fullscreen .sl-img{max-height:calc(100vh - 90px)}
 .slides:fullscreen .sl-ctl .btn{background:#222;color:#fff;border-color:#333}
+.sl-audio{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;background:var(--pri-l);border-radius:10px;padding:.4rem .7rem}
+.sl-audio.off{display:none}
+.sl-audio .ico{font-size:1.15rem}
+.sl-audio audio{flex:1;min-width:0;height:40px}
+.slides:fullscreen .sl-audio,.slides.fs-fallback .sl-audio{background:#1f2a28}
 .slides.fs-fallback{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:center;padding:1rem}
 .slides.fs-fallback .sl-stage{flex:1;background:#000}
 .slides.fs-fallback .sl-img{max-height:calc(100vh - 90px)}
@@ -197,6 +202,31 @@ section.card{margin-bottom:1.1rem}
 .prog{font-weight:600;color:var(--pri-d);min-height:1.4em;margin:.3rem 0}
 .prog .bar2{height:6px;background:#e5ecea;border-radius:9px;overflow:hidden;margin-top:.35rem}
 .prog .bar2 i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
+.langpick{display:flex;gap:.4rem 1rem;flex-wrap:wrap;align-items:center;margin:.1rem 0 .3rem}
+.langpick label{display:flex;align-items:center;gap:.35em;font-weight:600;cursor:pointer}
+.langpick input{width:1.1em;height:1.1em;accent-color:var(--pri)}
+.tag.lang{background:#e0f2fe;color:#075985}
+.fbq{font-weight:600;margin:.9rem 0 .5rem}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem}
+.scale button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:.55rem .2rem;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:.25rem;font-size:.72rem;color:var(--muted);line-height:1.2;text-align:center}
+.scale button .em{font-size:1.6rem;line-height:1}
+.scale button.on,.pills button.on{border-color:var(--pri);background:var(--pri-l);color:var(--pri-d);font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem}
+.pills button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:.5em 1em;cursor:pointer;font:inherit;font-size:.9rem}
+.fb textarea{width:100%;padding:.7em .85em;border:1px solid #cfd8d5;border-radius:10px;font:inherit;resize:vertical}
+.fb{margin-top:1.2rem;text-align:left}
+.fb-done{display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+.fbitem{padding:1rem;margin-bottom:.7rem}
+.fbmeta{display:flex;flex-wrap:wrap;gap:.3rem .9rem;align-items:center;font-size:.85rem;color:var(--muted);margin-bottom:.45rem}
+.fbcomment{background:#f8faf9;border-radius:8px;padding:.6rem .8rem;margin-top:.55rem}
+.tag.warn{background:#fef3c7;color:#92400e}
+.tag.bad{background:#fee2e2;color:#b91c1c}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem;max-height:62vh;overflow:auto;padding:.2rem}
+.acell{border:1px solid var(--line);border-radius:10px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}
+.acell.has{border-color:#86efac;background:#f0fdf4}
+.acell img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#f1f4f3;border-radius:6px}
+.acell .ah{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.85rem;min-height:1.9em}
+.acell audio{width:100%;height:34px}
 .warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:.7rem .9rem;font-size:.9rem;margin:.6rem 0}
 
 /* report */
@@ -284,6 +314,11 @@ const L10N = {
     errRequired: 'Nomor paspor dan nama wajib diisi.', errPassport: 'Format nomor paspor tidak valid (huruf dan angka saja).',
     errMismatch: 'Nomor paspor dan nama tidak cocok dengan data sebelumnya. Silakan periksa kembali.',
     errNetwork: 'Koneksi gagal. Silakan coba lagi.', errGeneric: 'Terjadi kesalahan. Silakan coba lagi.',
+    fbTitle: 'Bagikan pendapat Anda', fbHelpful: 'Apakah kursus ini membantu Anda?',
+    fbH: ['Sama sekali tidak', 'Kurang membantu', 'Biasa saja', 'Membantu', 'Sangat membantu'],
+    fbImprove: 'Apakah materi kursus perlu diperbaiki?', fbI: ['Tidak perlu', 'Sebagian perlu diperbaiki', 'Perlu banyak perbaikan'],
+    fbComment: 'Saran atau kesan (opsional)', fbCommentPh: 'Boleh ditulis dalam bahasa apa pun', fbSend: 'Kirim',
+    fbThanks: 'Terima kasih atas masukan Anda!', fbEdit: 'Ubah', fbNeed: 'Silakan jawab dua pertanyaan pertama.',
     sessionExpired: 'Sesi berakhir. Silakan masuk kembali.', submitting: 'Mengirim…', fullscreen: 'Layar penuh',
   },
   vi: {
@@ -302,6 +337,11 @@ const L10N = {
     errRequired: 'Vui lòng nhập số hộ chiếu và họ tên.', errPassport: 'Số hộ chiếu không hợp lệ (chỉ gồm chữ và số).',
     errMismatch: 'Số hộ chiếu và họ tên không khớp với dữ liệu trước đó. Vui lòng kiểm tra lại.',
     errNetwork: 'Lỗi kết nối. Vui lòng thử lại.', errGeneric: 'Đã xảy ra lỗi. Vui lòng thử lại.',
+    fbTitle: 'Chia sẻ cảm nhận của bạn', fbHelpful: 'Khóa học này có giúp ích cho bạn không?',
+    fbH: ['Hoàn toàn không', 'Ít giúp ích', 'Bình thường', 'Có ích', 'Rất có ích'],
+    fbImprove: 'Tài liệu khóa học có cần cải thiện không?', fbI: ['Không cần', 'Cần cải thiện một phần', 'Cần cải thiện nhiều'],
+    fbComment: 'Góp ý hoặc cảm nhận (không bắt buộc)', fbCommentPh: 'Có thể viết bằng bất kỳ ngôn ngữ nào', fbSend: 'Gửi',
+    fbThanks: 'Cảm ơn bạn đã góp ý!', fbEdit: 'Sửa', fbNeed: 'Vui lòng trả lời hai câu hỏi đầu tiên.',
     sessionExpired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', submitting: 'Đang gửi…', fullscreen: 'Toàn màn hình',
   },
   en: {
@@ -320,6 +360,11 @@ const L10N = {
     errRequired: 'Passport number and name are required.', errPassport: 'Invalid passport number (letters and numbers only).',
     errMismatch: 'This passport number and name do not match our records. Please check again.',
     errNetwork: 'Connection failed. Please try again.', errGeneric: 'Something went wrong. Please try again.',
+    fbTitle: 'Share your feedback', fbHelpful: 'Was this course helpful to you?',
+    fbH: ['Not at all', 'A little', 'Somewhat', 'Helpful', 'Very helpful'],
+    fbImprove: 'Do the course materials need improvement?', fbI: ['No', 'Some parts', 'Yes, a lot'],
+    fbComment: 'Suggestions or comments (optional)', fbCommentPh: 'You can write in any language', fbSend: 'Send',
+    fbThanks: 'Thank you for your feedback!', fbEdit: 'Edit', fbNeed: 'Please answer the first two questions.',
     sessionExpired: 'Session expired. Please sign in again.', submitting: 'Submitting…', fullscreen: 'Fullscreen',
   },
 };
@@ -470,7 +515,7 @@ const tracker = {
     const now = Date.now();
     if (now - this.lastAct < IDLE_LIMIT) return true;
     if (now < this.mediaUntil) return true;
-    if ($$('video').some(v => !v.paused && !v.ended)) return true;
+    if ($$('video, audio').some(v => !v.paused && !v.ended)) return true;
     if (document.activeElement && document.activeElement.tagName === 'IFRAME' && now - this.lastAct < MEDIA_LIMIT) return true;
     return false;
   },
@@ -497,6 +542,7 @@ async function route() {
   tracker.stop();
   modalLock = false; closeModal();
   if (S.langBak !== undefined && !(parts[0] === 'admin' && parts[1] === 'preview')) { S.lang = S.langBak; delete S.langBak; }
+  S.fbEdit = false; S.fbDraft = null;
   window.scrollTo(0, 0);
   try {
     if (parts[0] === 'admin') {
@@ -505,6 +551,7 @@ async function route() {
       if (parts[1] === 'preview') return await viewPreview(parts[2], parts[3] === 'quiz');
       if (parts[1] === 'course') return await viewAdminCourse(parts[2]);
       if (parts[1] === 'report') return await viewAdminReport();
+      if (parts[1] === 'feedback') return await viewAdminFeedback();
       if (parts[1] === 'settings') return await viewAdminSettings();
       return await viewAdminCourses();
     }
@@ -605,7 +652,7 @@ function coverHtml(cover, w = 640) {
 
 async function viewCourses() {
   loading();
-  const d = await api('listCourses');
+  const d = await api('listCourses', { lang: S.lang });
   render(learnerHeader() + `<main class="wrap">
     <div class="greet"><h1>${esc(t('hello', { n: S.learner.name }))}</h1><p class="muted" style="margin:0">${t('myCourses')}</p></div>
     ${d.courses.length ? `<div class="cgrid">${d.courses.map(c => `
@@ -627,7 +674,7 @@ async function viewCourses() {
 function materialHtml(m, key) {
   const c = m.content || {};
   let body = '';
-  if (m.type === 'slides') body = slidesHtml(c.pages || [], key);
+  if (m.type === 'slides') body = slidesHtml(c.pages || [], key, c.audios || []);
   else if (m.type === 'video') body = videoHtml(c);
   else if (m.type === 'link') {
     if (c.kind === 'youtube') body = playerHtml('youtube', c.vid, key);
@@ -638,12 +685,14 @@ function materialHtml(m, key) {
   return `<section class="card mat"><div class="mat-head"><span class="num">${typeof key === 'number' ? key + 1 : '▸'}</span><h3>${esc(title)}</h3></div>${body}</section>`;
 }
 
-function slidesHtml(pages, key) {
+function slidesHtml(pages, key, audios = []) {
   const id = 'sl' + key, n = pages.length;
-  return `<div class="slides" id="${id}" data-i="0" data-n="${n}">
+  return `<div class="slides" id="${id}" data-i="0" data-n="${n}" data-audios="${esc(JSON.stringify(audios))}">
     <div class="sl-stage">
       ${pages.map((p, k) => `<img class="sl-img ${k ? '' : 'on'}" ${k < 2 ? 'src' : 'data-src'}="${imgUrl(p)}" alt="${k + 1}" onerror="this.classList.add('broken')">`).join('')}
     </div>
+    ${audios.some(Boolean) ? `<div class="sl-audio ${audios[0] ? '' : 'off'}"><span class="ico">🔊</span>
+      <audio controls preload="none" ${audios[0] ? `src="${imgUrl(audios[0])}"` : ''} onplay="App.tracker.media()"></audio></div>` : ''}
     <div class="sl-ctl">
       ${n > 1 ? `<button class="btn sm" onclick="App.slide('${id}',-1)">‹ ${t('prev')}</button>
         <span class="sl-count">1 / ${n}</span>
@@ -661,6 +710,13 @@ function slide(id, dir) {
   imgs.forEach((im, k) => im.classList.toggle('on', k === i));
   [i, i + 1].forEach(k => { const im = imgs[k]; if (im && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
   const cnt = el.querySelector('.sl-count'); if (cnt) cnt.textContent = `${i + 1} / ${n}`;
+  const ab = el.querySelector('.sl-audio');
+  if (ab) { // 換頁：停止上一頁語音，換成這一頁的（不自動播放）
+    const list = JSON.parse(el.dataset.audios || '[]'), au = ab.querySelector('audio');
+    au.pause();
+    if (list[i]) { au.src = imgUrl(list[i]); ab.classList.remove('off'); }
+    else { au.removeAttribute('src'); au.load(); ab.classList.add('off'); }
+  }
   tracker.touch();
 }
 
@@ -708,7 +764,7 @@ function play(id) {
 
 async function viewCourse(id) {
   loading();
-  const d = await api('getCourse', { courseId: id });
+  const d = await api('getCourse', { courseId: id, lang: S.lang });
   S.course = d;
   const p = d.progress;
   render(learnerHeader() + `<main class="wrap">
@@ -721,12 +777,13 @@ async function viewCourse(id) {
         <p class="muted sm">${p.lastScore !== '' ? `${t('lastScore')}: <b>${p.lastScore}</b>` : t('quizHint')}</p></div>
       <a class="btn primary lg" href="#/quiz/${d.course.id}">${p.attempts ? t('retake') : t('startQuiz')}</a>
     </section>` : ''}
+    ${feedbackHtml(d.course.id, d.feedback)}
   </main>`);
   tracker.start(id);
 }
 
 async function viewQuiz(id) {
-  if (!S.course || S.course.course.id !== id) { loading(); S.course = await api('getCourse', { courseId: id }); }
+  if (!S.course || S.course.course.id !== id) { loading(); S.course = await api('getCourse', { courseId: id, lang: S.lang }); }
   const d = S.course;
   if (!d.questions.length) return go('#/course/' + id);
   render(learnerHeader() + `<main class="wrap narrow2" id="qmain">
@@ -759,7 +816,7 @@ async function viewQuiz(id) {
     const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = t('submitting');
     try {
       tracker.flush();
-      const r = await api('submitQuiz', { courseId: id, answers });
+      const r = await api('submitQuiz', { courseId: id, answers, lang: S.lang });
       S.course.progress.lastScore = r.score; S.course.progress.attempts++;
       showResult(id, r);
     } catch (err) {
@@ -783,8 +840,58 @@ function showResult(id, r) {
       <button class="btn primary" onclick="App.retake('${id}')">${t('retake')}</button>
     </div>
     <p style="margin-top:1rem"><a class="link" href="#/courses">${t('backToCourses')}</a></p>
-  </div>`;
+  </div>
+  ${feedbackHtml(id, d.feedback)}`;
   window.scrollTo(0, 0);
+}
+
+/* 學員回饋 */
+const FB_EMOJI = ['😞', '🙁', '😐', '🙂', '😄'];
+const FB_ZH_H = ['完全沒有幫助', '不太有幫助', '普通', '有幫助', '非常有幫助'];
+const FB_ZH_I = ['不需要改進', '部分需要改進', '需要大幅改進'];
+function feedbackHtml(cid, fb, preview) {
+  const L = L10N[S.lang] || L10N.en, pv = preview ? 1 : 0;
+  if (fb && !S.fbEdit) return `<section class="card pad fb" id="fbbox"><div class="fb-done">
+    <div><h3 style="margin:0">💬 ${t('fbThanks')}</h3>
+      <p class="muted sm" style="margin:.3rem 0 0">${FB_EMOJI[fb.helpful - 1]} ${esc(L.fbH[fb.helpful - 1])} · ${esc(L.fbI[fb.improve - 1])}</p></div>
+    <button class="btn sm" onclick="App.fbEdit('${cid}', ${pv})">${t('fbEdit')}</button></div></section>`;
+  if (!S.fbDraft || S.fbDraft.cid !== cid) S.fbDraft = { cid, helpful: fb ? fb.helpful : 0, improve: fb ? fb.improve : 0, comment: fb ? fb.comment : '' };
+  const d = S.fbDraft;
+  return `<section class="card pad fb" id="fbbox">
+    <h3>💬 ${t('fbTitle')}</h3>
+    <div class="fbq">${t('fbHelpful')}</div>
+    <div class="scale">${L.fbH.map((lab, i) => `<button type="button" class="${d.helpful === i + 1 ? 'on' : ''}" onclick="App.fbPick('helpful', ${i + 1}, this)"><span class="em">${FB_EMOJI[i]}</span>${esc(lab)}</button>`).join('')}</div>
+    <div class="fbq">${t('fbImprove')}</div>
+    <div class="pills">${L.fbI.map((lab, i) => `<button type="button" class="${d.improve === i + 1 ? 'on' : ''}" onclick="App.fbPick('improve', ${i + 1}, this)">${esc(lab)}</button>`).join('')}</div>
+    <div class="fbq">${t('fbComment')}</div>
+    <textarea id="fbc" rows="3" maxlength="2000" placeholder="${esc(t('fbCommentPh'))}">${esc(d.comment)}</textarea>
+    <p class="err" id="fberr"></p>
+    <button class="btn primary" id="fbgo" onclick="App.fbSend('${cid}', ${pv})">${t('fbSend')}</button>
+  </section>`;
+}
+function fbPick(k, v, btn) {
+  S.fbDraft[k] = v;
+  btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  $('#fberr').textContent = '';
+}
+function fbEdit(cid, preview) {
+  S.fbEdit = true;
+  $('#fbbox').outerHTML = feedbackHtml(cid, preview ? S.pvFb : S.course && S.course.feedback, preview);
+}
+async function fbSend(cid, preview) {
+  const d = S.fbDraft; d.comment = $('#fbc').value.trim();
+  if (!d.helpful || !d.improve) return $('#fberr').textContent = t('fbNeed');
+  let fb;
+  if (preview) { fb = { helpful: d.helpful, improve: d.improve, comment: d.comment }; S.pvFb = fb; toast('預覽模式：回饋不會送出'); }
+  else {
+    const btn = $('#fbgo'); btn.disabled = true;
+    try {
+      fb = (await api('submitFeedback', { courseId: cid, helpful: d.helpful, improve: d.improve, comment: d.comment, lang: S.lang })).feedback;
+      S.course.feedback = fb;
+    } catch (e) { if (e.code !== 'AUTH') { $('#fberr').textContent = learnerErr(e); btn.disabled = false; } return; }
+  }
+  S.fbEdit = false; S.fbDraft = null;
+  $('#fbbox').outerHTML = feedbackHtml(cid, fb, preview);
 }
 
 function logout() { tracker.stop(); clearLearner(); go('#/'); }
@@ -796,6 +903,7 @@ function adminHeader(tab) {
     <nav class="tabs">
       <a href="#/admin" class="${tab === 'courses' ? 'on' : ''}">課程管理</a>
       <a href="#/admin/report" class="${tab === 'report' ? 'on' : ''}">學員紀錄</a>
+      <a href="#/admin/feedback" class="${tab === 'feedback' ? 'on' : ''}">學員回饋</a>
       <a href="#/admin/settings" class="${tab === 'settings' ? 'on' : ''}">設定</a>
     </nav>
     <div class="bar-act"><span class="muted sm">${esc(S.editorName)}</span><button class="btn ghost sm" onclick="App.adminLogout()">登出</button></div>
@@ -933,9 +1041,26 @@ async function saveCourse() {
   } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); $('#csave') && ($('#csave').disabled = false); }
 }
 
+/* 教材適用語言 */
+const matForLang = (m, l) => !m.langs || !m.langs.length || m.langs.includes(l);
+function langsLabel(langs) { return langs && langs.length ? langs.map(l => LANG_ZH[l]).join('、') : '所有語言'; }
+function langPickHtml(langs, noun = '這份教材') {
+  const on = l => !langs || !langs.length || langs.includes(l);
+  return `<div class="fld"><span>適用語言 <small class="muted">（學員用哪種語言登入時看得到${noun}）</small></span>
+    <div class="langpick">${['id', 'vi', 'en'].map(l => `<label><input type="checkbox" class="mlang" value="${l}" ${on(l) ? 'checked' : ''}> ${LANG_ZH[l]}</label>`).join('')}</div>
+    <p class="hint" style="margin:0">三種都勾 = 所有語言共用。各語言版本不同時，請分開建立並只勾對應的語言。</p></div>`;
+}
+function readLangPick() {
+  const v = $$('.mlang').filter(x => x.checked).map(x => x.value);
+  return v.length === 3 ? [] : v;
+}
+
 function matType(m) {
   const c = m.content || {};
-  if (m.type === 'slides') return `${c.source === 'pdf' ? '簡報' : '圖片'} ${(c.pages || []).length} 頁`;
+  if (m.type === 'slides') {
+    const n = (c.pages || []).length, na = (c.audios || []).filter(Boolean).length;
+    return `${c.source === 'pdf' ? '簡報' : '圖片'} ${n} 頁${na ? ` · 語音 ${na}/${n}` : ''}`;
+  }
   if (m.type === 'video') return '影片檔';
   return c.kind === 'youtube' ? 'YouTube' : c.kind === 'drive' ? 'Drive 影片' : '外部連結';
 }
@@ -959,8 +1084,9 @@ function materialsSection(d) {
     <p class="hint">PowerPoint 請先「另存新檔 → PDF」再上傳，系統會把每一頁轉成圖片讓學員翻頁觀看。影片檔上限 ${VIDEO_MAX_MB}MB；更大的影片請放 YouTube（可設「不公開」）再貼連結。</p>
     ${d.materials.length ? `<div class="mlist">${d.materials.map((m, i) => `<div class="mrow">
       <div class="thumb">${matThumb(m)}</div>
-      <div class="mrow-main"><span class="tag">${matType(m)}</span> <b>${esc(zh(m.title) || '（未命名）')}</b>${langDots(m.title)}</div>
+      <div class="mrow-main"><span class="tag">${matType(m)}</span> <span class="tag lang">${langsLabel(m.langs)}</span> <b>${esc(zh(m.title) || '（未命名）')}</b>${langDots(m.title)}</div>
       <div class="arow-act">${mvBtns('materials', m.id, i, d.materials.length)}
+        ${m.type === 'slides' ? `<button class="btn sm" onclick="App.pageAudio('${m.id}')">🔊 每頁語音</button>` : ''}
         <button class="btn sm" onclick="App.previewMat('${m.id}')">預覽</button>
         <button class="btn sm" onclick="App.editMat('${m.id}')">編輯</button>
         <button class="btn sm danger" onclick="App.delMat('${m.id}')">刪除</button></div>
@@ -971,10 +1097,10 @@ function materialsSection(d) {
 function questionsSection(d) {
   const n = d.questions.length;
   return `<section class="card pad">
-    <div class="sec-head"><h2 class="sec">課後測驗 <small class="muted">${n} 題（單選）</small></h2>
+    <div class="sec-head"><h2 class="sec">課後測驗 <small class="muted">${n} 題（單選）${n ? '・學員實際題數：' + ['id', 'vi', 'en'].map(l => `${LANG_ZH[l]} ${d.questions.filter(q => matForLang(q, l)).length} 題`).join('、') : ''}</small></h2>
       <button class="btn primary sm" onclick="App.editQ()">＋ 新增題目</button></div>
     ${n ? `<ol class="qlist">${d.questions.map((q, i) => `<li class="qrow"><div class="qflex">
-      <div class="arow-main"><b>${nl2br(zh(q.text))}</b>${langDots(q.text)}
+      <div class="arow-main"><span class="tag lang">${langsLabel(q.langs)}</span> <b>${nl2br(zh(q.text))}</b>${langDots(q.text)}
         <ul class="optlist">${q.options.map((o, k) => `<li class="${k === q.answer - 1 ? 'correct' : ''}">${String.fromCharCode(65 + k)}. ${esc(zh(o))}${k === q.answer - 1 ? ' ✓' : ''}</li>`).join('')}</ul></div>
       <div class="arow-act">${mvBtns('questions', q.id, i, n)}
         <button class="btn sm" onclick="App.editQ('${q.id}')">編輯</button>
@@ -1003,6 +1129,7 @@ function addMat(kind) {
   }[kind];
   openModal(`<h3 style="margin-right:2rem">${cfg[0]}</h3>
     ${lform('mf', [{ f: 'title', label: '教材標題（選填）', type: 'input' }])}
+    ${langPickHtml([])}
     ${kind === 'link'
       ? `<label class="fld"><span>影片網址 <em class="req">*</em></span><input id="murl" placeholder="YouTube 網址或 Google Drive 分享連結"></label>
          <p class="hint">Google Drive 影片請先把共用設為「知道連結的任何人」。</p>`
@@ -1103,7 +1230,9 @@ async function uploadPages(count, makeBlob, baseName, label) {
 
 async function doAddMat(kind) {
   const title = readLform('mf').title || {};
+  const langs = readLangPick();
   const btn = $('#mgo');
+  if ($$('.mlang').every(x => !x.checked)) { setProg('請至少勾選一種適用語言'); return; }
   btn.disabled = true; $('#mcancel').disabled = true; modalLock = true;
   try {
     let mat;
@@ -1146,7 +1275,7 @@ async function doAddMat(kind) {
       }
     }
     setProg('儲存中…');
-    await adm('saveMaterial', { material: { courseId: S.adminCourse.course.id, title, ...mat } });
+    await adm('saveMaterial', { material: { courseId: S.adminCourse.course.id, title, langs, ...mat } });
     modalLock = false; closeModal();
     toast('已新增教材');
     S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id });
@@ -1170,13 +1299,15 @@ function editMat(id) {
   const m = findMat(id);
   openModal(`<h3 style="margin-right:2rem">編輯教材</h3>
     ${lform('mf', [{ f: 'title', label: '教材標題', type: 'input', val: m.title }])}
+    ${langPickHtml(m.langs)}
     ${m.type === 'link' ? `<label class="fld"><span>影片網址</span><input id="murl" value="${esc(m.content.url || '')}"></label>` : ''}
     <p class="err" id="merr"></p>
     <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="mgo" onclick="App.saveMatEdit('${id}')">儲存</button></div>`);
 }
 async function saveMatEdit(id) {
   const m = findMat(id);
-  const mat = { id, type: m.type, title: readLform('mf').title || {} };
+  if ($$('.mlang').every(x => !x.checked)) return $('#merr').textContent = '請至少勾選一種適用語言';
+  const mat = { id, type: m.type, title: readLform('mf').title || {}, langs: readLangPick() };
   if (m.type === 'link') {
     const info = parseVideoUrl($('#murl').value);
     if (!info) return $('#merr').textContent = '請貼上 http 開頭的完整網址';
@@ -1197,10 +1328,84 @@ async function delMat(id) {
   } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
 }
 
+/* 每頁語音 */
+const AUDIO_ACCEPT = 'audio/*,video/mp4,.mp4,.m4a,.mp3,.wav,.aac';
+function pageAudio(id) { S.paId = id; renderPageAudio(); }
+function renderPageAudio(msg = '') {
+  const m = findMat(S.paId); if (!m) return;
+  const c = m.content || {}, pages = c.pages || [], au = c.audios || [];
+  openModal(`<h3 style="margin-right:2rem">每頁語音：${esc(zh(m.title) || '（未命名）')}</h3>
+    <p class="hint">每一頁可以放一個語音檔（mp4、m4a、mp3 都可以；mp4 只播放聲音）。學員翻到該頁時，圖片下方會出現播放鈕，自己按下才播放，換頁會自動停止。</p>
+    <div class="add-row" style="align-items:center">
+      <label class="btn primary">📂 一次上傳多個語音<input type="file" accept="${AUDIO_ACCEPT}" multiple hidden onchange="App.paBatch(this)"></label>
+      <span class="muted sm">依檔名排序，從第 <input id="pastart" type="number" min="1" max="${pages.length}" value="1" style="width:4.2em;padding:.2em .3em"> 頁開始依序對應</span>
+    </div>
+    <div class="prog" id="mprog">${esc(msg)}</div>
+    <p class="muted sm" style="margin:.2rem 0 .6rem">已設定 ${au.filter(Boolean).length} / ${pages.length} 頁</p>
+    <div class="agrid">${pages.map((p, k) => `<div class="acell ${au[k] ? 'has' : ''}">
+      <div class="ah"><span>第 ${k + 1} 頁</span>${au[k] ? `<button class="btn sm ghost danger" onclick="App.paDel(${k})">移除</button>` : ''}</div>
+      <img src="${imgUrl(p)}" alt="" loading="lazy">
+      ${au[k] ? `<audio controls preload="none" src="${imgUrl(au[k])}"></audio>` : ''}
+      <label class="btn sm">${au[k] ? '更換語音' : '＋ 上傳語音'}<input type="file" accept="${AUDIO_ACCEPT}" hidden onchange="App.paOne(${k}, this)"></label>
+    </div>`).join('')}</div>
+    <div class="row-btns end"><button class="btn" onclick="App.closeModal()">完成</button></div>`, { wide: true });
+}
+function paOne(k, input) { const f = input.files[0]; if (f) paUpload([[k, f]]); }
+function paBatch(input) {
+  const files = [...input.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (!files.length) return;
+  const n = (findMat(S.paId).content.pages || []).length;
+  const start = Math.max(1, Math.min(n, +$('#pastart').value || 1)) - 1;
+  const pairs = files.slice(0, n - start).map((f, i) => [start + i, f]);
+  paUpload(pairs, files.length - pairs.length);
+}
+async function paUpload(pairs, skipped = 0) {
+  const m = findMat(S.paId);
+  const big = pairs.find(([, f]) => f.size > VIDEO_MAX_MB * 1048576);
+  if (big) return renderPageAudio(`「${big[1].name}」超過 ${VIDEO_MAX_MB}MB，請先壓縮`);
+  const audios = (m.content.audios || []).slice();
+  while (audios.length < (m.content.pages || []).length) audios.push(null);
+  modalLock = true;
+  $$('#modal-box input, #modal-box button').forEach(el => el.disabled = true);
+  try {
+    const queue = pairs.slice(); let done = 0;
+    setProg(`上傳語音 0 / ${pairs.length}…`, 0);
+    const worker = async () => {
+      while (queue.length) {
+        const [k, f] = queue.shift();
+        audios[k] = await uploadBlob(f, f.name);
+        done++; setProg(`上傳語音 ${done} / ${pairs.length}…`, done / pairs.length);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(4, pairs.length) }, worker));
+    setProg('儲存中…');
+    const content = { ...m.content, audios };
+    await adm('saveMaterial', { material: { id: m.id, type: m.type, title: m.title, content } });
+    m.content = content;
+    modalLock = false;
+    renderAdminCourse();
+    renderPageAudio(`已上傳 ${pairs.length} 個語音檔` + (skipped ? `；另有 ${skipped} 個檔案超過頁數，沒有使用` : ''));
+  } catch (e) {
+    modalLock = false;
+    if (e.code === 'AUTH') return;
+    renderPageAudio('上傳失敗：' + (e.code ? adminErr(e) : e.message));
+  }
+}
+async function paDel(k) {
+  if (!await ask(`確定移除第 ${k + 1} 頁的語音？`, '確定移除')) return renderPageAudio();
+  const m = findMat(S.paId);
+  const audios = (m.content.audios || []).slice(); audios[k] = null;
+  const content = { ...m.content, audios };
+  try {
+    await adm('saveMaterial', { material: { id: m.id, type: m.type, title: m.title, content } });
+    m.content = content; renderAdminCourse(); renderPageAudio(`已移除第 ${k + 1} 頁的語音`);
+  } catch (e) { if (e.code !== 'AUTH') renderPageAudio(adminErr(e)); }
+}
+
 /* 題目編輯 */
 function editQ(id) {
   const q = id ? S.adminCourse.questions.find(x => x.id === id) : null;
-  S.qdraft = q ? JSON.parse(JSON.stringify(q)) : { text: {}, options: [{}, {}, {}, {}], answer: 0 };
+  S.qdraft = q ? JSON.parse(JSON.stringify(q)) : { text: {}, options: [{}, {}, {}, {}], answer: 0, langs: [] };
   renderQModal('zh');
 }
 function renderQModal(al) {
@@ -1222,6 +1427,7 @@ function renderQModal(al) {
         ${q.options.length < 6 ? `<button type="button" class="btn sm" onclick="App.qOpt(1)">＋ 新增選項</button>` : ''}
       </div>
     </div>
+    ${langPickHtml(q.noLang ? ['none'] : q.langs, '這一題')}
     <p class="err" id="qerr2"></p>
     <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="qgo" onclick="App.saveQ()">儲存題目</button></div>`, { wide: true });
 }
@@ -1231,6 +1437,9 @@ function syncQ() {
   S.qdraft.options = S.qdraft.options.map((_, k) => v['opt:' + k] || {});
   const c = document.querySelector('input[name=qans]:checked');
   S.qdraft.answer = c ? +c.value : 0;
+  const ls = $$('.mlang').filter(x => x.checked).map(x => x.value);
+  S.qdraft.noLang = !ls.length;
+  S.qdraft.langs = ls.length === 3 ? [] : ls;
   return document.getElementById('qf2').dataset.al;
 }
 function qOpt(dir, k) {
@@ -1248,9 +1457,10 @@ async function saveQ() {
   if (!hasAny(q.text)) return err('請輸入題目（至少一種語言）');
   if (!q.options.every(hasAny)) return err('每個選項都要填寫（至少一種語言），不要的選項請按 ✕ 移除');
   if (!q.answer) return err('請點選左側圓圈設定正確答案');
+  if (q.noLang) return err('請至少勾選一種適用語言');
   $('#qgo').disabled = true;
   try {
-    await adm('saveQuestion', { question: { id: q.id, courseId: S.adminCourse.course.id, text: q.text, options: q.options, answer: q.answer } });
+    await adm('saveQuestion', { question: { id: q.id, courseId: S.adminCourse.course.id, text: q.text, options: q.options, answer: q.answer, langs: q.langs } });
     closeModal(); toast('已儲存題目');
     S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
   } catch (e) { if (e.code !== 'AUTH') { err(adminErr(e)); $('#qgo').disabled = false; } }
@@ -1269,7 +1479,8 @@ async function viewPreview(id, quiz) {
   if (!S.adminCourse || S.adminCourse.course.id !== id) { loading(); S.adminCourse = await adm('adminGetCourse', { courseId: id }); }
   if (S.langBak === undefined) S.langBak = S.lang;
   S.lang = S.pvLang || 'id';
-  const d = S.adminCourse, c = d.course;
+  const c = S.adminCourse.course;
+  const d = { ...S.adminCourse, questions: S.adminCourse.questions.filter(q => matForLang(q, S.lang)) };
   const bar = `<header class="bar pv-bar"><div class="bar-in">
     <div><b>👁 學員視角預覽</b><small>不會記錄學習時間和分數${c.published ? '' : '・此課程尚未上架，學員還看不到'}</small></div>
     <div class="bar-act">
@@ -1280,10 +1491,11 @@ async function viewPreview(id, quiz) {
     render(bar + `<main class="wrap">
       <h1 class="ctitle">${esc(tr(c.title))}</h1>
       ${tr(c.desc) ? `<p class="cdesc">${nl2br(tr(c.desc))}</p>` : ''}
-      <div class="mats">${d.materials.map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
+      <div class="mats">${d.materials.filter(m => matForLang(m, S.lang)).map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
       ${d.questions.length ? `<section class="card quiz-cta">
         <div><h3>📝 ${t('quiz')} · ${t('nQuestions', { n: d.questions.length })}</h3><p class="muted sm">${t('quizHint')}</p></div>
         <a class="btn primary lg" href="#/admin/preview/${id}/quiz">${t('startQuiz')}</a></section>` : ''}
+      ${feedbackHtml(id, S.pvFb, true)}
     </main>`);
     return;
   }
@@ -1327,7 +1539,8 @@ async function viewPreview(id, quiz) {
       <div class="row-btns">
         <a class="btn" href="#/admin/preview/${id}">${t('reviewMaterials')}</a>
         <button class="btn primary" onclick="App.route()">${t('retake')}</button>
-      </div></div>`;
+      </div></div>
+      ${feedbackHtml(id, S.pvFb, true)}`;
     window.scrollTo(0, 0);
   });
 }
@@ -1440,6 +1653,62 @@ function exportCsv(kind) {
   }
 }
 
+/* 學員回饋（編輯者） */
+async function viewAdminFeedback() {
+  loading();
+  S.fbData = await adm('adminFeedback');
+  S.fq = S.fq || { course: '', f: '', q: '' };
+  render(adminHeader('feedback') + `<main class="wrap">
+    <div class="page-head"><h1>學員回饋</h1><button class="btn sm" onclick="App.exportFb()">⬇ 匯出 CSV</button></div>
+    <div id="fbstats" class="stats"></div>
+    <div class="filters">
+      <select class="inp" id="fc"><option value="">全部課程</option>${S.fbData.courses.map(c => `<option value="${c.id}" ${S.fq.course === c.id ? 'selected' : ''}>${esc(zh(c.title))}</option>`).join('')}</select>
+      <select class="inp" id="ff">
+        <option value="">全部回饋</option><option value="c">只看有寫心得的</option>
+        <option value="i">只看需要改進的</option><option value="l">只看覺得幫助不大的（1～2 分）</option></select>
+      <input class="inp" id="fq" placeholder="搜尋姓名／護照號碼／心得" value="${esc(S.fq.q)}">
+      <button class="btn sm ghost" onclick="App.route()">↻ 重新整理</button>
+    </div>
+    <div id="fblist"></div>
+    <p class="hint">每位學員每門課保留一筆回饋（學員修改後會更新）。心得可能是印尼文或越南文，可點「翻譯成中文」用 Google 翻譯查看。</p>
+  </main>`);
+  $('#ff').value = S.fq.f;
+  $('#fc').onchange = e => { S.fq.course = e.target.value; renderFbList(); };
+  $('#ff').onchange = e => { S.fq.f = e.target.value; renderFbList(); };
+  $('#fq').oninput = e => { S.fq.q = e.target.value; renderFbList(); };
+  renderFbList();
+}
+const fbCourseName = id => zh((S.fbData.courses.find(c => c.id === id) || {}).title) || '（已刪除的課程）';
+function fbRows() {
+  const { course, f, q } = S.fq, Q = (q || '').trim().toUpperCase();
+  return S.fbData.feedback.filter(r => (!course || r.courseId === course)
+    && (!f || (f === 'c' ? !!r.comment : f === 'i' ? r.improve > 1 : r.helpful <= 2))
+    && (!Q || [r.name, r.passport, r.comment].some(v => String(v || '').toUpperCase().includes(Q))));
+}
+function renderFbList() {
+  const rows = fbRows(), n = rows.length, cnt = i => rows.filter(r => r.improve === i).length;
+  $('#fbstats').innerHTML = [
+    [n, '回饋筆數'],
+    [n ? (rows.reduce((s, r) => s + r.helpful, 0) / n).toFixed(1) + ' / 5' : '—', '平均幫助程度'],
+    [cnt(1), '不需要改進'],
+    [cnt(2) + cnt(3), `需要改進（部分 ${cnt(2)}・大幅 ${cnt(3)}）`],
+  ].map(([b, s]) => `<div class="card stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#fblist').innerHTML = n ? rows.map(r => `<div class="card fbitem">
+    <div class="fbmeta"><b style="color:var(--ink)">${esc(fbCourseName(r.courseId))}</b>
+      <span>${esc(r.name)}（${esc(r.passport)}）</span><span>${LANG_ZH[r.lang] || ''}</span><span>${esc(r.updatedAt)}</span></div>
+    <div>${FB_EMOJI[r.helpful - 1]} <b>${FB_ZH_H[r.helpful - 1]}</b>（${r.helpful} 分）
+      <span class="tag ${['ok', 'warn', 'bad'][r.improve - 1]}" style="margin-left:.4rem">${FB_ZH_I[r.improve - 1]}</span></div>
+    ${r.comment ? `<div class="fbcomment">${nl2br(r.comment)}
+      <div style="margin-top:.4rem"><a class="sm" href="https://translate.google.com/?sl=auto&tl=zh-TW&op=translate&text=${encodeURIComponent(r.comment)}" target="_blank" rel="noopener">翻譯成中文 ↗</a></div></div>` : ''}
+  </div>`).join('') : '<div class="card empty">目前沒有符合的回饋</div>';
+}
+function exportFb() {
+  downloadCsv(`學員回饋_${new Date().toISOString().slice(0, 10)}.csv`,
+    [['課程', '護照號碼', '護照姓名', '居住地區', '語言', '幫助程度(1-5)', '幫助程度', '教材是否需改進', '心得', '最後更新']]
+      .concat(fbRows().map(r => [fbCourseName(r.courseId), r.passport, r.name, r.area, LANG_ZH[r.lang] || '', r.helpful,
+        FB_ZH_H[r.helpful - 1], FB_ZH_I[r.improve - 1], r.comment, r.updatedAt])));
+}
+
 /* 設定 */
 async function viewAdminSettings() {
   loading();
@@ -1501,7 +1770,7 @@ window.App = {
   route, pickLang, setLang, logout, slide, fullscreen, play, closeModal,
   retake: id => viewQuiz(id),
   adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
-  editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang,
+  editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang, pageAudio, paOne, paBatch, paDel, fbPick, fbEdit, fbSend, exportFb,
 };
 route();
 </script>
