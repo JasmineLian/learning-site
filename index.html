@@ -233,6 +233,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
 .spin{width:34px;height:34px;border:3px solid #d7e2df;border-top-color:var(--pri);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto .7rem}
 @keyframes sp{to{transform:rotate(360deg)}}
 .cfg-warn{background:#fef3c7;color:#78350f;padding:.6rem 1rem;text-align:center;font-size:.9rem}
+.pv-bar{background:#fef3c7;border-bottom-color:#fcd34d}
+.pv-bar b{display:block;color:#78350f}
+.pv-bar small{color:#92400e;font-size:.8rem}
 
 @media (max-width:640px){
   .arow,.mrow{flex-wrap:wrap}
@@ -493,11 +496,13 @@ async function route() {
   const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
   tracker.stop();
   modalLock = false; closeModal();
+  if (S.langBak !== undefined && !(parts[0] === 'admin' && parts[1] === 'preview')) { S.lang = S.langBak; delete S.langBak; }
   window.scrollTo(0, 0);
   try {
     if (parts[0] === 'admin') {
       document.documentElement.lang = 'zh-Hant'; document.title = '學習網站管理';
       if (!S.etoken) return viewAdminLogin();
+      if (parts[1] === 'preview') return await viewPreview(parts[2], parts[3] === 'quiz');
       if (parts[1] === 'course') return await viewAdminCourse(parts[2]);
       if (parts[1] === 'report') return await viewAdminReport();
       if (parts[1] === 'settings') return await viewAdminSettings();
@@ -903,7 +908,8 @@ function renderAdminCourse() {
   const d = S.adminCourse, c = d.course, isNew = !c.id;
   render(adminHeader('courses') + `<main class="wrap">
     <a class="link" href="#/admin">‹ 課程列表</a>
-    <h1>${isNew ? '新增課程' : esc(zh(c.title))}</h1>
+    <div class="page-head"><h1>${isNew ? '新增課程' : esc(zh(c.title))}</h1>
+      ${isNew ? '' : `<a class="btn" href="#/admin/preview/${c.id}">👁 切換學員視角</a>`}</div>
     <section class="card pad">
       <h2 class="sec" style="margin-bottom:.6rem">基本資料</h2>
       ${lform('cf', [{ f: 'title', label: '課程名稱', type: 'input', val: c.title, req: true }, { f: 'desc', label: '課程說明', type: 'textarea', val: c.desc }])}
@@ -1077,7 +1083,7 @@ async function resizeImage(file) {
   return await canvasBlob(cv);
 }
 
-/* 同時最多 3 個上傳，結果保持原順序 */
+/* 同時最多 6 個上傳，結果保持原順序 */
 async function uploadPages(count, makeBlob, baseName, label) {
   const ids = new Array(count); let done = 0; const inflight = new Set();
   for (let k = 0; k < count; k++) {
@@ -1257,6 +1263,76 @@ async function delQ(id) {
   } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
 }
 
+/* 學員視角預覽：看到的畫面和學員一樣，但不記錄學習時間和分數 */
+const PV_LANGS = [['id', '印尼文'], ['vi', '越南文'], ['en', '英文']];
+async function viewPreview(id, quiz) {
+  if (!S.adminCourse || S.adminCourse.course.id !== id) { loading(); S.adminCourse = await adm('adminGetCourse', { courseId: id }); }
+  if (S.langBak === undefined) S.langBak = S.lang;
+  S.lang = S.pvLang || 'id';
+  const d = S.adminCourse, c = d.course;
+  const bar = `<header class="bar pv-bar"><div class="bar-in">
+    <div><b>👁 學員視角預覽</b><small>不會記錄學習時間和分數${c.published ? '' : '・此課程尚未上架，學員還看不到'}</small></div>
+    <div class="bar-act">
+      <select class="lang-sel" onchange="App.pvLang(this.value)">${PV_LANGS.map(([k, l]) => `<option value="${k}" ${k === S.lang ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <a class="btn sm" href="#/admin/course/${id}">‹ 回編輯</a>
+    </div></div></header>`;
+  if (!quiz) {
+    render(bar + `<main class="wrap">
+      <h1 class="ctitle">${esc(tr(c.title))}</h1>
+      ${tr(c.desc) ? `<p class="cdesc">${nl2br(tr(c.desc))}</p>` : ''}
+      <div class="mats">${d.materials.map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
+      ${d.questions.length ? `<section class="card quiz-cta">
+        <div><h3>📝 ${t('quiz')} · ${t('nQuestions', { n: d.questions.length })}</h3><p class="muted sm">${t('quizHint')}</p></div>
+        <a class="btn primary lg" href="#/admin/preview/${id}/quiz">${t('startQuiz')}</a></section>` : ''}
+    </main>`);
+    return;
+  }
+  if (!d.questions.length) return go('#/admin/preview/' + id);
+  render(bar + `<main class="wrap narrow2" id="qmain">
+    <a class="link" href="#/admin/preview/${id}">‹ ${t('reviewMaterials')}</a>
+    <h1 class="ctitle">${t('quiz')}：${esc(tr(c.title))}</h1>
+    <form id="qf" novalidate>
+      ${d.questions.map((q, i) => `<fieldset class="card q" id="q${i}">
+        <legend><span class="qn">${i + 1}</span><span>${nl2br(tr(q.text))}</span></legend>
+        ${q.options.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span>${esc(tr(o))}</span></label>`).join('')}
+      </fieldset>`).join('')}
+      <p class="err" id="qerr"></p>
+      <button class="btn primary block lg" type="submit">${t('submit')}</button>
+    </form></main>`);
+  const f = $('#qf');
+  f.addEventListener('change', e => {
+    const fs = e.target.closest('fieldset'); fs && fs.classList.remove('miss');
+    if (!f.querySelector('fieldset.miss')) $('#qerr').textContent = '';
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const answers = d.questions.map((q, i) => { const x = f.querySelector(`input[name=q${i}]:checked`); return x ? +x.value : null; });
+    const missing = answers.map((a, i) => a === null ? i : -1).filter(i => i >= 0);
+    if (missing.length) {
+      missing.forEach(i => $('#q' + i).classList.add('miss'));
+      $('#qerr').textContent = t('answerAll');
+      $('#q' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const wrong = []; let correct = 0;
+    d.questions.forEach((q, i) => { if (answers[i] === q.answer - 1) correct++; else wrong.push(i + 1); });
+    const total = d.questions.length, score = Math.round(correct / total * 100);
+    $('#qmain').innerHTML = `<div class="card pad result">
+      <div class="score-ring ${scoreCls(score)}" style="--p:${score}"><span>${score}</span></div>
+      <h2>${t('yourScore')}</h2>
+      <p>${t('correctOf', { c: correct, t: total })}</p>
+      ${wrong.length ? `<div class="wrong"><h4>${t('wrongList')}</h4><ol>${wrong.map(n =>
+        `<li value="${n}">${esc(tr(d.questions[n - 1].text))}</li>`).join('')}</ol></div>` : `<p class="allok">🎉 ${t('allCorrect')}</p>`}
+      <p class="hint">預覽模式：這次分數不會記錄</p>
+      <div class="row-btns">
+        <a class="btn" href="#/admin/preview/${id}">${t('reviewMaterials')}</a>
+        <button class="btn primary" onclick="App.route()">${t('retake')}</button>
+      </div></div>`;
+    window.scrollTo(0, 0);
+  });
+}
+function pvLang(l) { S.pvLang = l; route(); }
+
 /* 學員紀錄 */
 async function viewAdminReport() {
   loading();
@@ -1425,7 +1501,7 @@ window.App = {
   route, pickLang, setLang, logout, slide, fullscreen, play, closeModal,
   retake: id => viewQuiz(id),
   adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
-  editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker,
+  editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang,
 };
 route();
 </script>
