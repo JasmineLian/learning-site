@@ -233,6 +233,11 @@ section.card{margin-bottom:1.1rem}
 .qprev .ok{color:var(--good);font-weight:700}
 .qprev .no{color:var(--bad);font-weight:700}
 .qprev .ans{color:var(--good);font-weight:700}
+.qbulk{display:flex;gap:.4rem .6rem;align-items:center;flex-wrap:wrap;margin:0 0 .6rem;padding:.45rem .7rem;background:#f6f8f7;border-radius:10px}
+.qbulk .chk{margin:0 .4rem 0 0}
+.qbulk #qdel{margin-left:auto}
+.qsel{width:1.15em;height:1.15em;margin-top:.2em;accent-color:var(--pri);flex:none;cursor:pointer}
+.qrow.on{background:#fef2f2}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem;max-height:62vh;overflow:auto;padding:.2rem}
 .acell{border:1px solid var(--line);border-radius:10px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}
 .acell.has{border-color:#86efac;background:#f0fdf4}
@@ -1371,7 +1376,14 @@ function questionsSection(d) {
     <div class="sec-head"><h2 class="sec">課後測驗 <small class="muted">${n} 題（單選）${n ? '・學員實際題數：' + ['id', 'vi', 'en'].map(l => `${LANG_ZH[l]} ${d.questions.filter(q => matForLang(q, l)).length} 題`).join('、') : ''}</small></h2>
       <div class="row-btns" style="margin:0"><button class="btn sm" onclick="App.importQ()">⬆ 匯入題目</button>
         <button class="btn primary sm" onclick="App.editQ()">＋ 新增題目</button></div></div>
-    ${n ? `<ol class="qlist">${d.questions.map((q, i) => `<li class="qrow"><div class="qflex">
+    ${n ? `<div class="qbulk">
+      <label class="chk"><input type="checkbox" id="qall" onchange="App.qSelAll(this.checked)"> 全選</label>
+      <span class="muted sm">快速選取：</span>
+      ${[['id', '印尼文'], ['vi', '越南文'], ['en', '英文'], ['all', '所有語言']].map(([k, l]) => `<button type="button" class="btn sm ghost" onclick="App.qSelLang('${k}')">${l}</button>`).join('')}
+      <button type="button" class="btn sm danger" id="qdel" disabled onclick="App.delQs()">🗑 刪除已選（0）</button>
+    </div>
+    <ol class="qlist">${d.questions.map((q, i) => `<li class="qrow"><div class="qflex">
+      <input type="checkbox" class="qsel" value="${q.id}" onchange="App.qSelChange()" aria-label="選取第 ${i + 1} 題">
       <div class="arow-main"><span class="tag lang">${langsLabel(q.langs)}</span> <b>${nl2br(zh(q.text))}</b>${langDots(q.text)}
         <ul class="optlist">${q.options.map((o, k) => `<li class="${k === q.answer - 1 ? 'correct' : ''}">${String.fromCharCode(65 + k)}. ${esc(zh(o))}${k === q.answer - 1 ? ' ✓' : ''}</li>`).join('')}</ul></div>
       <div class="arow-act">${mvBtns('questions', q.id, i, n)}
@@ -1813,6 +1825,43 @@ async function qDoImport() {
 }
 let confirmReplace = false;
 
+/* 題目多選刪除（逐題呼叫原本的刪除，不需要更新 Worker） */
+function qSelChange() {
+  const all = $$('.qsel'), on = all.filter(x => x.checked);
+  all.forEach(x => x.closest('.qrow').classList.toggle('on', x.checked));
+  const btn = $('#qdel'); if (btn) { btn.disabled = !on.length; btn.textContent = `🗑 刪除已選（${on.length}）`; }
+  const qa = $('#qall'); if (qa) { qa.checked = on.length === all.length; qa.indeterminate = on.length > 0 && on.length < all.length; }
+}
+function qSelAll(v) { $$('.qsel').forEach(x => x.checked = v); qSelChange(); }
+function qSelLang(k) {
+  const qs = S.adminCourse.questions;
+  $$('.qsel').forEach(x => {
+    const q = qs.find(y => y.id === x.value);
+    x.checked = k === 'all' ? !(q.langs && q.langs.length) : (q.langs || []).length === 1 && q.langs[0] === k;
+  });
+  qSelChange();
+}
+async function delQs() {
+  const ids = $$('.qsel').filter(x => x.checked).map(x => x.value);
+  if (!ids.length) return;
+  const n = ids.length, total = S.adminCourse.questions.length;
+  if (!await ask(`確定刪除選取的 ${n} 題？${n === total ? '（這是全部的題目）' : ''}刪除後無法復原。`)) return;
+  let done = 0, failed = 0;
+  const queue = ids.slice();
+  toast(`刪除中… 0 / ${n}`, 60000);
+  const worker = async () => {
+    while (queue.length) {
+      const id = queue.shift();
+      try { await adm('deleteQuestion', { questionId: id }, { quiet: true }); } catch (e) { failed++; }
+      done++; toast(`刪除中… ${done} / ${n}`, 60000);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, n) }, worker));
+  toast(failed ? `已刪除 ${n - failed} 題，${failed} 題失敗，請再試一次` : `已刪除 ${n} 題`, 3500);
+  try { S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse(); }
+  catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
 /* 題目編輯 */
 function editQ(id) {
   const q = id ? S.adminCourse.questions.find(x => x.id === id) : null;
@@ -2182,7 +2231,7 @@ window.App = {
   retake: id => viewQuiz(id),
   adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
   editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang, pageAudio, paOne, paBatch, paDel, fbPick, fbEdit, fbSend, exportFb,
-  seen: item => views.mark(item), importQ, qTemplate, qParse, qDoImport, flyer,
+  seen: item => views.mark(item), importQ, qTemplate, qParse, qDoImport, flyer, qSelChange, qSelAll, qSelLang, delQs,
 };
 route();
 </script>
