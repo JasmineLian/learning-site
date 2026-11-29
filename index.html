@@ -797,8 +797,11 @@ function unitsFooter(extra = '', inner = false) {
 function flyer(e) {
   if (e) e.preventDefault();
   openModal(`<h3 style="margin-right:2rem">外籍家庭看護工勞雇安心支援服務計畫</h3>
-    <img class="flyer-full" src="assets/flyer.webp" width="1920" height="1371" alt="外籍家庭看護工勞雇安心支援服務計畫官方宣傳文宣：服務區域新北市轄內、服務對象為經合法聘僱外籍看護工之家庭、服務費用由政府全額負擔，一通電話 1966 到宅指導">
-    <p class="hint" style="margin:.6rem 0 0"><a href="assets/flyer.webp" target="_blank" rel="noopener">在新分頁開啟原尺寸 ↗</a></p>`, { wide: true });
+    <a href="https://ilabor.ntpc.gov.tw/News_Content/2452/495" target="_blank" rel="noopener" title="前往新北勞動雲查看計畫說明"><img class="flyer-full" src="assets/flyer.webp" width="1920" height="1371" alt="外籍家庭看護工勞雇安心支援服務計畫官方宣傳文宣：服務區域新北市轄內、服務對象為經合法聘僱外籍看護工之家庭、服務費用由政府全額負擔，一通電話 1966 到宅指導"></a>
+    <div class="row-btns" style="justify-content:space-between;align-items:center">
+      <a class="sm" href="assets/flyer.webp" target="_blank" rel="noopener">在新分頁開啟原尺寸文宣 ↗</a>
+      <a class="btn primary" href="https://ilabor.ntpc.gov.tw/News_Content/2452/495" target="_blank" rel="noopener">前往新北勞動雲計畫頁面 ↗</a>
+    </div>`, { wide: true }); 
   return false;
 }
 
