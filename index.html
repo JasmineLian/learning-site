@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Online Learning</title>
+<title>Online Learning｜常春藤居家護理所</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
 :root{
   --bg:#f3f5f4; --card:#fff; --ink:#1d2725; --muted:#6b7975; --line:#e2e7e5;
@@ -221,6 +222,17 @@ section.card{margin-bottom:1.1rem}
 .fbcomment{background:#f8faf9;border-radius:8px;padding:.6rem .8rem;margin-top:.55rem}
 .tag.warn{background:#fef3c7;color:#92400e}
 .tag.bad{background:#fee2e2;color:#b91c1c}
+.mbadge{margin-left:auto;font-size:.78rem;font-weight:700;padding:.15em .6em;border-radius:99px;background:#f1f4f3;color:var(--muted);white-space:nowrap}
+.mbadge.ok{background:#dcfce7;color:var(--good)}
+.quiz-cta.locked{border-color:#e5e7eb;background:#fafafa}
+.vbar{height:8px;background:#e5ecea;border-radius:9px;overflow:hidden;margin:.5rem 0 .3rem;max-width:360px}
+.vbar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.qprev{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:.6rem 0}
+.qprev .tbl td{white-space:normal;vertical-align:top;font-size:.85rem}
+.qprev tr.bad td{background:#fff1f2}
+.qprev .ok{color:var(--good);font-weight:700}
+.qprev .no{color:var(--bad);font-weight:700}
+.qprev .ans{color:var(--good);font-weight:700}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem;max-height:62vh;overflow:auto;padding:.2rem}
 .acell{border:1px solid var(--line);border-radius:10px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}
 .acell.has{border-color:#86efac;background:#f0fdf4}
@@ -267,6 +279,131 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
 .pv-bar b{display:block;color:#78350f}
 .pv-bar small{color:#92400e;font-size:.8rem}
 
+/* ===== 學員頁面：常春藤配色（body.ivy） ===== */
+body.ivy{--bg:#FFF9F1;--ink:#18372D;--muted:#6A7A70;--line:#EFE6DA;--pri:#2E7D4F;--pri-d:#1F5C3A;--pri-l:#E8F1DF;
+  --warn:#C2661A;--bad:#C2410C;--good:#2E7D4F;--r:20px;--sh:0 6px 23px #4A3B2814;--orange:#EB892B;--peach:#FDE4D8;--sage:#DCE7CE;
+  background:linear-gradient(125deg,#FFF9F2 0%,#FFFDFC 55%,#F1F6E8 100%) fixed;min-height:100vh}
+body.ivy .card{border-color:#F3EADF}
+body.ivy .btn{border-radius:14px;border-color:#EADFD2}
+body.ivy .btn:hover{background:#FFFBF5;border-color:#E2D3C2}
+body.ivy .btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+body.ivy .btn.primary:hover{background:var(--pri-d)}
+body.ivy .fld input,body.ivy .fld textarea,body.ivy .fb textarea{border-color:#E4D8CA;border-radius:14px;background:#fff}
+body.ivy .fld input:focus{border-color:var(--pri);box-shadow:0 0 0 3px #DCE7CE}
+body.ivy .link{color:var(--pri)}
+body.ivy .pill{background:var(--peach);color:#A9481F}
+body.ivy .bar{background:#FFFDF9eb;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:#EFE6DA}
+body.ivy .lang-sel{border-color:#E4D8CA;border-radius:10px}
+.brand{display:flex;align-items:center;flex:none}
+.brand .b-full{height:30px;width:auto}
+.brand .b-sym{display:none;height:34px;width:auto}
+.who-s{text-align:right;line-height:1.2;margin-right:.35rem;min-width:0}
+.who-s b{display:block;font-size:.9rem;max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-s small{color:var(--muted);font-size:.75rem}
+@media (max-width:640px){.brand .b-full{display:none}.brand .b-sym{display:block}}
+.lg-head{display:flex;justify-content:center;padding:28px 16px 4px}
+.lg-head img{height:40px;width:auto;max-width:90vw}
+.lg-card{border-radius:24px;padding:1.6rem 1.4rem}
+body.ivy .greet h1{color:var(--ink)}
+body.ivy .cover{background:linear-gradient(135deg,#FDE4D8,#DCE7CE)}
+body.ivy .course-card{border-radius:22px}
+body.ivy .meta span{background:#F7F1E9;color:var(--muted)}
+body.ivy .meta .sc{background:#E8F1DF;color:var(--pri)}
+body.ivy .mat{border-radius:22px}
+body.ivy .num{background:var(--peach);color:#A9481F}
+body.ivy .sl-stage,body.ivy .player{background:#24352D;border-radius:14px}
+body.ivy .sl-audio{background:#E8F1DF}
+body.ivy .player .play-btn{background:rgba(235,137,43,.95)}
+body.ivy .mbadge.ok{background:#E8F1DF;color:var(--pri)}
+body.ivy .quiz-cta{border:1px solid #F6E1CF;background:linear-gradient(135deg,#FFF7EE 0%,#FDEBDF 100%);border-radius:22px}
+body.ivy .quiz-cta.locked{background:#FFFDF9;border-color:#EFE6DA}
+body.ivy .vbar{background:#F1E8DC}
+body.ivy .vbar i{background:var(--orange)}
+body.ivy .qn{background:var(--orange)}
+body.ivy fieldset.q{border-color:#F3EADF;border-radius:20px}
+body.ivy .opt{border-color:#EFE6DA;border-radius:14px;background:#fff}
+body.ivy .opt:hover{background:#FFFBF5}
+body.ivy .opt:has(input:checked){border-color:var(--pri);background:var(--pri-l)}
+body.ivy .opt input{accent-color:var(--pri)}
+body.ivy .wrong{background:#FFF4EA}
+body.ivy .scale button,body.ivy .pills button{border-color:#EFE6DA}
+body.ivy .scale button.on,body.ivy .pills button.on{border-color:var(--pri);background:var(--pri-l);color:var(--pri-d)}
+body.ivy .spin{border-top-color:var(--orange)}
+body.ivy #toast{background:#18372D}
+
+/* ===== 語言選擇首頁（常春藤品牌版） ===== */
+.landing{--cream:#FFF9F1;--sage:#DCE7CE;--peach:#FDE4D8;--orange:#EB892B;--ink:#18372D;--soft:#5E6F66;
+  min-height:100vh;display:flex;flex-direction:column;color:var(--ink);position:relative;overflow:hidden;
+  background:linear-gradient(125deg,#FFF9F2 0%,#FFFDFC 55%,#F1F6E8 100%)}
+.landing::before,.landing::after{content:"";position:absolute;border-radius:50%;filter:blur(8px);z-index:0;pointer-events:none}
+.landing::before{width:520px;height:520px;left:-180px;top:-200px;background:radial-gradient(circle,#FDE4D8 0%,#FDE4D800 70%)}
+.landing::after{width:620px;height:620px;right:-220px;bottom:-260px;background:radial-gradient(circle,#DCE7CE 0%,#DCE7CE00 70%)}
+.landing>*{position:relative;z-index:1}
+.ld-wrap{max-width:1240px;width:100%;margin:0 auto;padding-left:28px;padding-right:28px}
+.ld-head{padding-top:22px}
+.ld-logo{height:46px;width:auto;display:block}
+.ld-main{flex:1;display:grid;grid-template-columns:55fr 45fr;gap:44px;align-items:center;padding-top:16px;padding-bottom:30px}
+.ld-hero{display:flex;flex-direction:column;align-items:center}
+.ld-photo{position:relative;width:100%;max-width:700px}
+.ld-photo img{width:100%;height:auto;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%);mask-image:linear-gradient(90deg,transparent 0,#000 9%)}
+.ld-acc{position:absolute;pointer-events:none}
+.ld-acc.heart{right:4%;top:6%;width:46px;color:var(--orange);opacity:.85}
+.ld-acc.play{left:3%;bottom:10%;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 8px 22px #4A3B2826;display:grid;place-items:center;color:var(--orange)}
+.ld-tag{font-size:1.32rem;font-weight:800;letter-spacing:.08em;text-align:center;margin:8px 0 20px;color:var(--ink)}
+.ld-tag i{font-style:normal;color:var(--orange);margin:0 .15em}
+.ld-cares{list-style:none;padding:0;margin:0;width:100%;max-width:700px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.ld-cares li{background:#fff;border-radius:20px;box-shadow:0 4px 18px #4A3B2812;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:.9rem;text-align:center;line-height:1.25}
+.ld-cares .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tint);color:var(--c)}
+.ld-cares svg{width:28px;height:28px}
+.ld-side{display:flex;flex-direction:column;gap:22px}
+.ld-choose{background:#ffffffc7;border:1px solid #F3EADF;border-radius:28px;padding:30px 28px 28px;box-shadow:0 10px 36px #4A3B2812}
+.ld-choose h1{font-size:2.5rem;line-height:1.1;margin:0 0 .3em;letter-spacing:-.01em}
+.ld-choose>p{color:var(--soft);margin:0 0 1.3rem;font-size:1.02rem}
+.nw{white-space:nowrap}
+.ld-langs{display:grid;gap:14px}
+.language-choice{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:12px 18px;border:1px solid #EFE6DA;background:#fff;border-radius:20px;
+  box-shadow:0 6px 23px #4A3B2817;font:inherit;font-size:1.18rem;font-weight:700;color:var(--ink);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;text-align:left}
+.language-choice:hover,.language-choice:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px #4A3B2826;border-color:#EB892B80;outline:none}
+.language-choice .code{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-weight:800;font-size:.92rem;letter-spacing:.06em;flex:none;background:var(--bg);color:var(--fg)}
+.language-choice .arr{margin-left:auto;width:36px;height:36px;border-radius:50%;background:#FFF3E7;color:var(--orange);display:grid;place-items:center;flex:none;font-size:1.3rem;transition:.18s}
+.language-choice:hover .arr{background:var(--orange);color:#fff}
+.ld-program{display:grid;grid-template-columns:44% 1fr;gap:18px;align-items:center;text-decoration:none;color:inherit;
+  background:linear-gradient(135deg,#FFF7EE 0%,#FDEBDF 100%);border:1px solid #F6E1CF;border-radius:24px;padding:16px 18px 16px 16px;box-shadow:0 6px 23px #4A3B2812;transition:.18s}
+.ld-program:hover{transform:translateY(-2px);box-shadow:0 10px 28px #4A3B2822}
+.ld-program img{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 18px #4A3B2826;transform:rotate(-2deg);background:#fff}
+.ld-badge{display:inline-flex;gap:6px;align-items:center;background:var(--orange);color:#fff;font-weight:800;border-radius:99px;padding:.3em .95em;font-size:.86rem}
+.ld-program h2{font-size:1.14rem;margin:.6em 0 .35em;line-height:1.4;color:var(--ink)}
+.ld-program p{font-size:.88rem;color:var(--soft);margin:0;line-height:1.6}
+.ld-more{font-size:.82rem;color:#C2661A;font-weight:700;margin-top:.45em;display:inline-block}
+.ld-foot{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-top:16px;padding-bottom:20px;border-top:1px solid #EADFD2;font-size:.92rem}
+.ld-foot img{width:34px;height:auto}
+.ld-units{display:flex;flex-wrap:wrap;gap:4px 22px}
+.ld-units b{font-weight:800}
+.ld-foot.in{max-width:980px;padding-left:1rem;padding-right:1rem;margin-top:1rem;font-size:.82rem;color:var(--muted)}
+.ld-foot.in img{width:28px}
+.ld-foot .editor-entry{margin:0 0 0 auto}
+.flyer-full{width:100%;height:auto;display:block;border-radius:10px;margin-top:.4rem}
+@media (max-width:900px){
+  .ld-wrap{padding-left:16px;padding-right:16px}
+  .ld-head{padding-top:14px;display:flex;justify-content:center}
+  .ld-logo{height:34px;max-width:100%}
+  .ld-main{display:flex;flex-direction:column;gap:16px;padding-top:6px}
+  .ld-hero,.ld-side{display:contents}
+  .ld-photo{order:1;max-width:340px}
+  .ld-tag{order:2;font-size:1.02rem;margin:0;letter-spacing:.04em}
+  .ld-choose{order:3;width:100%;padding:22px 16px 18px;border-radius:24px}
+  .ld-choose h1{font-size:1.9rem;text-align:center}
+  .ld-choose>p{text-align:center;font-size:.95rem}
+  .language-choice{min-height:68px;font-size:1.1rem}
+  .ld-program{order:4;width:100%;grid-template-columns:1fr;padding:16px}
+  .ld-program img{transform:none}
+  .ld-cares{order:5;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .ld-cares li{flex:0 0 calc((100% - 20px) / 3)}
+  .ld-foot{flex-direction:column;align-items:flex-start}
+  .ld-units{flex-direction:column}
+  .ld-foot .editor-entry{margin:0}
+}
+
 @media (max-width:640px){
   .arow,.mrow{flex-wrap:wrap}
   .thumb{width:92px}
@@ -286,6 +423,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
 /* ======================== 設定 ======================== */
 const API_URL = 'https://learning-api.jasminelian7.workers.dev'; // ← 貼上 Cloudflare Worker 網址，例如 https://learning-api.xxxx.workers.dev
 const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; // 匯入題目用
 const IMG_MAX = 1600;          // 圖片最長邊（上傳前自動縮圖）
 const VIDEO_MAX_MB = 95;       // 影片檔上傳上限（Cloudflare 免費方案單次上傳上限 100MB）
 const FLUSH_EVERY = 30;        // 每累積幾秒學習時間回報一次
@@ -319,6 +457,8 @@ const L10N = {
     fbImprove: 'Apakah materi kursus perlu diperbaiki?', fbI: ['Tidak perlu', 'Sebagian perlu diperbaiki', 'Perlu banyak perbaikan'],
     fbComment: 'Saran atau kesan (opsional)', fbCommentPh: 'Boleh ditulis dalam bahasa apa pun', fbSend: 'Kirim',
     fbThanks: 'Terima kasih atas masukan Anda!', fbEdit: 'Ubah', fbNeed: 'Silakan jawab dua pertanyaan pertama.',
+    lockedHint: 'Lihat semua halaman materi dan putar semua video untuk membuka kuis.', viewedOf: 'Sudah dilihat {a} / {b}',
+    matDone: 'Selesai', viewProgress: 'Materi {p}%',
     sessionExpired: 'Sesi berakhir. Silakan masuk kembali.', submitting: 'Mengirim…', fullscreen: 'Layar penuh',
   },
   vi: {
@@ -342,6 +482,8 @@ const L10N = {
     fbImprove: 'Tài liệu khóa học có cần cải thiện không?', fbI: ['Không cần', 'Cần cải thiện một phần', 'Cần cải thiện nhiều'],
     fbComment: 'Góp ý hoặc cảm nhận (không bắt buộc)', fbCommentPh: 'Có thể viết bằng bất kỳ ngôn ngữ nào', fbSend: 'Gửi',
     fbThanks: 'Cảm ơn bạn đã góp ý!', fbEdit: 'Sửa', fbNeed: 'Vui lòng trả lời hai câu hỏi đầu tiên.',
+    lockedHint: 'Hãy xem hết tất cả các trang và bấm xem tất cả video để mở bài kiểm tra.', viewedOf: 'Đã xem {a} / {b}',
+    matDone: 'Đã xem', viewProgress: 'Tài liệu {p}%',
     sessionExpired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', submitting: 'Đang gửi…', fullscreen: 'Toàn màn hình',
   },
   en: {
@@ -365,6 +507,8 @@ const L10N = {
     fbImprove: 'Do the course materials need improvement?', fbI: ['No', 'Some parts', 'Yes, a lot'],
     fbComment: 'Suggestions or comments (optional)', fbCommentPh: 'You can write in any language', fbSend: 'Send',
     fbThanks: 'Thank you for your feedback!', fbEdit: 'Edit', fbNeed: 'Please answer the first two questions.',
+    lockedHint: 'View every page and play every video to unlock the quiz.', viewedOf: 'Viewed {a} / {b}',
+    matDone: 'Done', viewProgress: 'Materials {p}%',
     sessionExpired: 'Session expired. Please sign in again.', submitting: 'Submitting…', fullscreen: 'Fullscreen',
   },
 };
@@ -539,11 +683,12 @@ window.addEventListener('pagehide', () => tracker.flush());
 window.addEventListener('hashchange', route);
 async function route() {
   const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
-  tracker.stop();
+  tracker.stop(); views.stop();
   modalLock = false; closeModal();
   if (S.langBak !== undefined && !(parts[0] === 'admin' && parts[1] === 'preview')) { S.lang = S.langBak; delete S.langBak; }
   S.fbEdit = false; S.fbDraft = null;
   window.scrollTo(0, 0);
+  document.body.classList.toggle('ivy', parts[0] !== 'admin' || parts[1] === 'preview'); // 學員頁面用常春藤配色
   try {
     if (parts[0] === 'admin') {
       document.documentElement.lang = 'zh-Hant'; document.title = '學習網站管理';
@@ -577,17 +722,76 @@ async function route() {
 /* ======================== 學員端 ======================== */
 const BOOK_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>';
 
+const LD_ICONS = {
+  bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  bath: '<path d="m4 4 2.5 2.5"/><path d="M13.5 6.5a4.95 4.95 0 0 0-7 7"/><path d="M15 5 5 15"/><path d="M14 17v.01"/><path d="M10 16v.01"/><path d="M13 13v.01"/><path d="M16 10v.01"/><path d="M11 20v.01"/><path d="M17 14v.01"/><path d="M20 11v.01"/>',
+  dress: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  move: '<circle cx="16" cy="4" r="1"/><path d="m18 19 1-7-6 1"/><path d="m5 8 3-3 5.5 3-2.36 3.5"/><path d="M4.24 14.5a5 5 0 0 0 6.88 6"/><path d="M13.76 17.5a5 5 0 0 0-6.88-6"/>',
+};
+const ldIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LD_ICONS[k]}</svg>`;
+
 function viewLang() {
-  render(`<div class="lang-page">
-    <div class="hero"><div class="hero-icon">${BOOK_SVG}</div>
-      <h1>Online Learning</h1>
-      <p class="muted">Pilih bahasa · Chọn ngôn ngữ · Choose a language</p></div>
-    <div class="lang-list">
-      ${['id', 'vi', 'en'].map(l => `<button class="lang-btn" onclick="App.pickLang('${l}')">
-        <span class="badge">${l.toUpperCase()}</span><span>${LANG_NAMES[l]}</span><span class="arrow">›</span></button>`).join('')}
-    </div>
-    <a class="editor-entry" href="#/admin">編輯者登入</a>
+  document.title = 'Online Learning｜常春藤居家護理所';
+  const cares = [['bed', '床上照護', '#3B8FC9', '#E3F1FA'], ['bath', '沐浴協助', '#2F9FB8', '#E1F4F6'], ['dress', '更衣協助', '#D9548F', '#FCE6EF'],
+                 ['food', '飲食照顧', '#E07B1F', '#FDEBD8'], ['move', '移位與活動', '#3E8E4F', '#E3F0E1']];
+  const langs = [['id', 'ID', 'Bahasa Indonesia', '#FDE4D8', '#A9481F'], ['vi', 'VI', 'Tiếng Việt', '#DCE7CE', '#2F5A3F'], ['en', 'EN', 'English', '#FFF0D2', '#8A5A0B']];
+  render(`<div class="landing">
+    <header class="ld-head ld-wrap">
+      <img class="ld-logo" src="assets/logo-horizontal.png" alt="常春藤居家護理所" width="1000" height="121">
+    </header>
+    <main class="ld-main ld-wrap">
+      <section class="ld-hero">
+        <div class="ld-photo">
+          <img src="assets/hero.webp" width="870" height="614" alt="穿著常春藤制服的照護員握著長者的手，兩人開心地相視而笑">
+        </div>
+        <p class="ld-tag">線上學習<i>・</i>提升照顧技能<i>・</i>安心陪伴長輩</p>
+        <ul class="ld-cares" aria-label="照護學習項目">
+          ${cares.map(([k, label, c, tint]) => `<li><span class="ic" style="--c:${c};--tint:${tint}">${ldIcon(k)}</span>${label}</li>`).join('')}
+        </ul>
+      </section>
+      <section class="ld-side">
+        <div class="ld-choose">
+          <h1>Online Learning</h1>
+          <p><span class="nw">Pilih bahasa</span> · <span class="nw">Chọn ngôn ngữ</span> · <span class="nw">Choose a language</span></p>
+          <div class="ld-langs">
+            ${langs.map(([l, code, name, bg, fg]) => `<button class="language-choice" lang="${l}" onclick="App.pickLang('${l}')">
+              <span class="code" style="--bg:${bg};--fg:${fg}">${code}</span><span>${name}</span><span class="arr" aria-hidden="true">›</span></button>`).join('')}
+          </div>
+        </div>
+        <a class="ld-program" href="assets/flyer.webp" target="_blank" rel="noopener" onclick="return App.flyer(event)">
+          <img src="assets/flyer-thumb.webp" width="760" height="543" loading="lazy" alt="外籍家庭看護工勞雇安心支援服務計畫官方宣傳文宣（縮圖）">
+          <div>
+            <span class="ld-badge">✓ 官方計畫推薦</span>
+            <h2>外籍家庭看護工<br>勞雇安心支援服務計畫</h2>
+            <p>提供實務教學、照顧技巧與安全衛教，協助您更安心、專業地照顧家中長輩。</p>
+            <span class="ld-more">點擊查看完整文宣 ↗</span>
+          </div>
+        </a>
+      </section>
+    </main>
+    ${unitsFooter('<a class="editor-entry" href="#/admin">編輯者登入</a>')}
   </div>`);
+}
+
+/* 頁尾：計畫指導／主辦／承辦單位（依官方文宣） */
+function unitsFooter(extra = '', inner = false) {
+  return `<footer class="ld-foot ld-wrap${inner ? ' in' : ''}">
+    <img src="assets/logo-symbol.png" width="253" height="245" alt="常春藤居家護理所標誌">
+    <div class="ld-units">
+      <span><b>指導單位</b>：勞動部勞動力發展署、新北市政府</span>
+      <span><b>主辦單位</b>：新北市政府勞工局</span>
+      <span><b>承辦單位</b>：私立常春藤居家護理所</span>
+    </div>${extra}
+  </footer>`;
+}
+
+function flyer(e) {
+  if (e) e.preventDefault();
+  openModal(`<h3 style="margin-right:2rem">外籍家庭看護工勞雇安心支援服務計畫</h3>
+    <img class="flyer-full" src="assets/flyer.webp" width="1920" height="1371" alt="外籍家庭看護工勞雇安心支援服務計畫官方宣傳文宣：服務區域新北市轄內、服務對象為經合法聘僱外籍看護工之家庭、服務費用由政府全額負擔，一通電話 1966 到宅指導">
+    <p class="hint" style="margin:.6rem 0 0"><a href="assets/flyer.webp" target="_blank" rel="noopener">在新分頁開啟原尺寸 ↗</a></p>`, { wide: true });
+  return false;
 }
 
 function pickLang(l) { S.lang = l; localStorage.setItem('ls_lang', l); go(S.ltoken ? '#/courses' : '#/login'); }
@@ -595,9 +799,10 @@ function setLang(l) { S.lang = l; localStorage.setItem('ls_lang', l); route(); }
 
 async function viewLogin() {
   if (S.ltoken) return go('#/courses');
-  render(`<div class="narrow">
+  render(`<div class="lg-page"><header class="lg-head"><a href="#/"><img src="assets/logo-horizontal.png" width="1000" height="121" alt="常春藤居家護理所"></a></header>
+    <div class="narrow">
     <div class="topline"><a href="#/" class="link">‹ ${t('changeLang')}</a><span class="pill">${LANG_NAMES[S.lang]}</span></div>
-    <div class="card pad">
+    <div class="card pad lg-card">
       <h2>${t('loginTitle')}</h2>
       <form id="lf" autocomplete="off" novalidate>
         <label class="fld"><span>${t('passportNo')} <em class="req">*</em></span>
@@ -609,7 +814,8 @@ async function viewLogin() {
         <p class="err" id="lerr"></p>
         <button class="btn primary block lg" type="submit">${t('start')}</button>
       </form>
-    </div></div>`);
+    </div></div>
+    ${unitsFooter('', true)}</div>`);
   const f = $('#lf');
   f.passport.addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); });
   f.addEventListener('submit', async e => {
@@ -635,8 +841,10 @@ async function viewLogin() {
 function learnerHeader() {
   const L = S.learner || {};
   return `<header class="bar"><div class="bar-in">
-    <div class="who"><span class="avatar">${esc((L.name || '?')[0])}</span><div><b>${esc(L.name)}</b><small>${esc(L.passport)}</small></div></div>
+    <a class="brand" href="#/courses"><img class="b-full" src="assets/logo-horizontal.png" width="1000" height="121" alt="常春藤居家護理所">
+      <img class="b-sym" src="assets/logo-symbol.png" width="253" height="245" alt="常春藤居家護理所"></a>
     <div class="bar-act">
+      <div class="who-s"><b>${esc(L.name)}</b><small>${esc(L.passport)}</small></div>
       <select class="lang-sel" onchange="App.setLang(this.value)" aria-label="language">
         ${['id', 'vi', 'en'].map(l => `<option value="${l}" ${l === S.lang ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}
       </select>
@@ -664,30 +872,32 @@ async function viewCourses() {
           <div class="meta">
             <span>${t('nMaterials', { n: c.materialCount })}</span>
             <span>⏱ ${fmtShort(c.seconds)}</span>
+            ${c.viewPct !== null && c.viewPct !== undefined ? `<span class="${c.viewPct >= 100 ? 'sc' : ''}">📖 ${t('viewProgress', { p: c.viewPct })}</span>` : ''}
             ${c.questionCount ? (c.lastScore !== '' ? `<span class="sc">${t('lastScore')}: ${c.lastScore}</span>` : `<span>${t('notTaken')}</span>`) : ''}
           </div>
         </div></a>`).join('')}</div>`
       : `<div class="card empty">${t('noCourses')}</div>`}
-  </main>`);
+  </main>${unitsFooter('', true)}`);
 }
 
-function materialHtml(m, key) {
+function materialHtml(m, key, seen) {
   const c = m.content || {};
   let body = '';
-  if (m.type === 'slides') body = slidesHtml(c.pages || [], key, c.audios || []);
-  else if (m.type === 'video') body = videoHtml(c);
+  if (m.type === 'slides') body = slidesHtml(c.pages || [], key, c.audios || [], seen ? m.id : '');
+  else if (m.type === 'video') body = videoHtml(c, m.id);
   else if (m.type === 'link') {
-    if (c.kind === 'youtube') body = playerHtml('youtube', c.vid, key);
-    else if (c.kind === 'drive') body = playerHtml('drive', c.vid, key);
-    else if (/^https?:\/\//i.test(c.url || '')) body = `<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener">${t('openLink')} ↗</a>`;
+    if (c.kind === 'youtube') body = playerHtml('youtube', c.vid, key, m.id);
+    else if (c.kind === 'drive') body = playerHtml('drive', c.vid, key, m.id);
+    else if (/^https?:\/\//i.test(c.url || '')) body = `<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener" onclick="App.seen('${m.id}:v')">${t('openLink')} ↗</a>`;
   }
   const title = tr(m.title) || (m.type === 'slides' ? t('slides') : t('video'));
-  return `<section class="card mat"><div class="mat-head"><span class="num">${typeof key === 'number' ? key + 1 : '▸'}</span><h3>${esc(title)}</h3></div>${body}</section>`;
+  return `<section class="card mat"><div class="mat-head"><span class="num">${typeof key === 'number' ? key + 1 : '▸'}</span><h3>${esc(title)}</h3>
+    ${seen ? `<span data-mstat="${m.id}">${matBadge(m, seen)}</span>` : ''}</div>${body}</section>`;
 }
 
-function slidesHtml(pages, key, audios = []) {
+function slidesHtml(pages, key, audios = [], mid = '') {
   const id = 'sl' + key, n = pages.length;
-  return `<div class="slides" id="${id}" data-i="0" data-n="${n}" data-audios="${esc(JSON.stringify(audios))}">
+  return `<div class="slides" id="${id}" data-i="0" data-n="${n}" data-mid="${mid}" data-audios="${esc(JSON.stringify(audios))}">
     <div class="sl-stage">
       ${pages.map((p, k) => `<img class="sl-img ${k ? '' : 'on'}" ${k < 2 ? 'src' : 'data-src'}="${imgUrl(p)}" alt="${k + 1}" onerror="this.classList.add('broken')">`).join('')}
     </div>
@@ -710,6 +920,7 @@ function slide(id, dir) {
   imgs.forEach((im, k) => im.classList.toggle('on', k === i));
   [i, i + 1].forEach(k => { const im = imgs[k]; if (im && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
   const cnt = el.querySelector('.sl-count'); if (cnt) cnt.textContent = `${i + 1} / ${n}`;
+  if (el.dataset.mid) views.mark(`${el.dataset.mid}:${i}`);
   const ab = el.querySelector('.sl-audio');
   if (ab) { // 換頁：停止上一頁語音，換成這一頁的（不自動播放）
     const list = JSON.parse(el.dataset.audios || '[]'), au = ab.querySelector('audio');
@@ -738,16 +949,16 @@ document.addEventListener('keydown', e => {
   }
 });
 
-function videoHtml(c) {
+function videoHtml(c, mid) {
   if (!c.fileId) return '';
   return `<div class="player playing"><video controls playsinline preload="metadata" ${c.poster ? `poster="${imgUrl(c.poster)}"` : ''}
-    src="${imgUrl(c.fileId)}" onplay="App.tracker.media()"></video></div>`;
+    src="${imgUrl(c.fileId)}" onplay="App.tracker.media();App.seen('${mid}:v')"></video></div>`;
 }
 
-function playerHtml(kind, vid, key) {
+function playerHtml(kind, vid, key, mid = '') {
   if (!vid) return '';
   const poster = kind === 'youtube' ? `https://img.youtube.com/vi/${encodeURIComponent(vid)}/hqdefault.jpg` : driveImg(vid);
-  return `<div class="player" id="pl${key}" data-kind="${kind}" data-vid="${esc(vid)}" onclick="App.play('pl${key}')">
+  return `<div class="player" id="pl${key}" data-kind="${kind}" data-vid="${esc(vid)}" data-mid="${mid}" onclick="App.play('pl${key}')">
     <img src="${poster}" alt="" onerror="this.remove()"><div class="play-btn">▶</div><div class="play-tip">${t('tapToPlay')}</div></div>`;
 }
 
@@ -760,32 +971,91 @@ function play(id) {
   el.classList.add('playing'); el.onclick = null;
   el.innerHTML = `<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   tracker.media();
+  if (el.dataset.mid) views.mark(`${el.dataset.mid}:v`);
+}
+
+/* 看完才能作答：記錄看過的頁面與點過的影片 */
+const views = {
+  cid: null, set: null, pending: new Set(), timer: null,
+  start(cid, set) { this.cid = cid; this.set = set; },
+  mark(item) {
+    if (!this.cid || !this.set || this.set.has(item)) return;
+    this.set.add(item); this.pending.add(item);
+    refreshViewUI();
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1500);
+  },
+  flush() {
+    clearTimeout(this.timer);
+    if (!this.cid || !this.pending.size || !S.ltoken) return;
+    const items = [...this.pending], cid = this.cid; this.pending.clear();
+    api('markViewed', { courseId: cid, items }, { keepalive: true, quiet: true })
+      .catch(() => { if (this.cid === cid) items.forEach(i => this.pending.add(i)); });
+  },
+  stop() { this.flush(); this.cid = null; this.set = null; },
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) views.flush(); });
+window.addEventListener('pagehide', () => views.flush());
+
+function reqItems(m) {
+  const c = m.content || {};
+  return m.type === 'slides' ? (c.pages || []).map((_, k) => `${m.id}:${k}`) : [`${m.id}:v`];
+}
+function viewStat(d) {
+  const all = d.materials.flatMap(reqItems), seen = d.seen || new Set();
+  const n = all.filter(x => seen.has(x)).length;
+  return { n, total: all.length, done: n >= all.length };
+}
+function matBadge(m, seen) {
+  const it = reqItems(m), n = it.filter(x => seen.has(x)).length;
+  if (n >= it.length) return `<span class="mbadge ok">✓ ${t('matDone')}</span>`;
+  return it.length > 1 ? `<span class="mbadge">${n} / ${it.length}</span>` : '';
+}
+function quizCtaHtml(d) {
+  if (!d.questions.length) return '';
+  const p = d.progress, st = viewStat(d), nq = t('nQuestions', { n: d.questions.length });
+  if (!st.done) return `<section class="card quiz-cta locked" id="qcta">
+    <div style="flex:1;min-width:220px"><h3>🔒 ${t('quiz')} · ${nq}</h3>
+      <p class="muted sm">${t('lockedHint')}</p>
+      <div class="vbar"><i style="width:${Math.floor(st.n / st.total * 100)}%"></i></div>
+      <p class="muted sm">${t('viewedOf', { a: st.n, b: st.total })}</p></div>
+    <button class="btn lg" disabled>${t('startQuiz')}</button></section>`;
+  return `<section class="card quiz-cta" id="qcta">
+    <div><h3>📝 ${t('quiz')} · ${nq}</h3>
+      <p class="muted sm">${p.lastScore !== '' ? `${t('lastScore')}: <b>${p.lastScore}</b>` : t('quizHint')}</p></div>
+    <a class="btn primary lg" href="#/quiz/${d.course.id}">${p.attempts ? t('retake') : t('startQuiz')}</a></section>`;
+}
+function refreshViewUI() {
+  const d = S.course; if (!d || !d.seen) return;
+  d.materials.forEach(m => { const el = document.querySelector(`[data-mstat="${m.id}"]`); if (el) el.innerHTML = matBadge(m, d.seen); });
+  const q = $('#qcta'); if (q) q.outerHTML = quizCtaHtml(d);
 }
 
 async function viewCourse(id) {
   loading();
   const d = await api('getCourse', { courseId: id, lang: S.lang });
+  d.seen = new Set(d.viewed || []);
   S.course = d;
-  const p = d.progress;
   render(learnerHeader() + `<main class="wrap">
     <a class="link" href="#/courses">‹ ${t('backToCourses')}</a>
     <h1 class="ctitle">${esc(tr(d.course.title))}</h1>
     ${tr(d.course.desc) ? `<p class="cdesc">${nl2br(tr(d.course.desc))}</p>` : ''}
-    <div class="mats">${d.materials.map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
-    ${d.questions.length ? `<section class="card quiz-cta">
-      <div><h3>📝 ${t('quiz')} · ${t('nQuestions', { n: d.questions.length })}</h3>
-        <p class="muted sm">${p.lastScore !== '' ? `${t('lastScore')}: <b>${p.lastScore}</b>` : t('quizHint')}</p></div>
-      <a class="btn primary lg" href="#/quiz/${d.course.id}">${p.attempts ? t('retake') : t('startQuiz')}</a>
-    </section>` : ''}
+    <div class="mats">${d.materials.map((m, i) => materialHtml(m, i, d.seen)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
+    ${quizCtaHtml(d)}
     ${feedbackHtml(d.course.id, d.feedback)}
-  </main>`);
+  </main>${unitsFooter('', true)}`);
   tracker.start(id);
+  views.start(id, d.seen);
+  $$('.slides').forEach(el => el.dataset.mid && views.mark(`${el.dataset.mid}:0`)); // 第 1 頁一打開就算看過
 }
 
 async function viewQuiz(id) {
-  if (!S.course || S.course.course.id !== id) { loading(); S.course = await api('getCourse', { courseId: id, lang: S.lang }); }
+  if (!S.course || S.course.course.id !== id) {
+    loading(); S.course = await api('getCourse', { courseId: id, lang: S.lang });
+    S.course.seen = new Set(S.course.viewed || []);
+  }
   const d = S.course;
   if (!d.questions.length) return go('#/course/' + id);
+  if (!viewStat(d).done) { toast(t('lockedHint'), 3500); return go('#/course/' + id); }
   render(learnerHeader() + `<main class="wrap narrow2" id="qmain">
     <a class="link" href="#/course/${id}">‹ ${t('reviewMaterials')}</a>
     <h1 class="ctitle">${t('quiz')}：${esc(tr(d.course.title))}</h1>
@@ -796,7 +1066,7 @@ async function viewQuiz(id) {
       </fieldset>`).join('')}
       <p class="err" id="qerr"></p>
       <button class="btn primary block lg" type="submit">${t('submit')}</button>
-    </form></main>`);
+    </form></main>${unitsFooter('', true)}`);
   tracker.start(id);
   const f = $('#qf');
   f.addEventListener('change', e => {
@@ -821,6 +1091,7 @@ async function viewQuiz(id) {
       showResult(id, r);
     } catch (err) {
       if (err.code === 'AUTH') return;
+      if (err.code === 'QUIZ_LOCKED') { toast(t('lockedHint'), 3500); return go('#/course/' + id); }
       $('#qerr').textContent = learnerErr(err); btn.disabled = false; btn.textContent = t('submit');
     }
   });
@@ -1098,7 +1369,8 @@ function questionsSection(d) {
   const n = d.questions.length;
   return `<section class="card pad">
     <div class="sec-head"><h2 class="sec">課後測驗 <small class="muted">${n} 題（單選）${n ? '・學員實際題數：' + ['id', 'vi', 'en'].map(l => `${LANG_ZH[l]} ${d.questions.filter(q => matForLang(q, l)).length} 題`).join('、') : ''}</small></h2>
-      <button class="btn primary sm" onclick="App.editQ()">＋ 新增題目</button></div>
+      <div class="row-btns" style="margin:0"><button class="btn sm" onclick="App.importQ()">⬆ 匯入題目</button>
+        <button class="btn primary sm" onclick="App.editQ()">＋ 新增題目</button></div></div>
     ${n ? `<ol class="qlist">${d.questions.map((q, i) => `<li class="qrow"><div class="qflex">
       <div class="arow-main"><span class="tag lang">${langsLabel(q.langs)}</span> <b>${nl2br(zh(q.text))}</b>${langDots(q.text)}
         <ul class="optlist">${q.options.map((o, k) => `<li class="${k === q.answer - 1 ? 'correct' : ''}">${String.fromCharCode(65 + k)}. ${esc(zh(o))}${k === q.answer - 1 ? ' ✓' : ''}</li>`).join('')}</ul></div>
@@ -1401,6 +1673,145 @@ async function paDel(k) {
     m.content = content; renderAdminCourse(); renderPageAudio(`已移除第 ${k + 1} 頁的語音`);
   } catch (e) { if (e.code !== 'AUTH') renderPageAudio(adminErr(e)); }
 }
+
+/* 匯入題目（Excel / CSV） */
+const QI_COLS = ['適用語言', '題目', '選項A', '選項B', '選項C', '選項D', '選項E', '選項F', '正確答案'];
+function importQ() {
+  const n = S.adminCourse.questions.length;
+  S.qimport = null; confirmReplace = false;
+  openModal(`<h3 style="margin-right:2rem">匯入題目</h3>
+    <p class="hint">用 Excel（.xlsx）或 CSV 檔匯入，一列一題。建議先 <a href="#" onclick="App.qTemplate();return false">下載範本</a>，照範本格式填寫。</p>
+    <ul class="hint" style="padding-left:1.2rem;margin-top:0">
+      <li><b>適用語言</b>：全部、印尼文、越南文、英文，可填多個（例如「印尼文、越南文」）；空白 = 全部。</li>
+      <li><b>題目、選項A、選項B</b> 必填；選項C～F 選填，最多 6 個選項。</li>
+      <li><b>正確答案</b>：填 A～F（或 1～6）。</li>
+      <li>只適用一種語言的題目，文字會放在該語言；全部或多種語言的題目，文字會放在「中文」欄，之後可以在題目編輯裡補其他語言。</li>
+    </ul>
+    <label class="fld"><span>選擇檔案</span><input type="file" id="qfile" accept=".xlsx,.xls,.csv" onchange="App.qParse(this)"></label>
+    <div id="qprev"></div>
+    <div id="qimpbar" style="display:none">
+      <div class="langpick" style="margin:.4rem 0">
+        <label><input type="radio" name="qmode" value="append" checked> 加在現有 ${n} 題後面</label>
+        ${n ? `<label><input type="radio" name="qmode" value="replace"> 取代現有 ${n} 題（原本的題目會刪除）</label>` : ''}
+      </div>
+      <p class="err" id="qierr"></p>
+      <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="qigo" onclick="App.qDoImport()">匯入</button></div>
+    </div>`, { wide: true });
+}
+
+async function qTemplate() {
+  try {
+    await loadScript(XLSX_URL);
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet([QI_COLS,
+      ['全部', '洗手至少要搓幾秒？', '5 秒', '10 秒', '20 秒', '60 秒', '', '', 'C'],
+      ['印尼文', 'Berapa detik minimal menggosok tangan?', '5 detik', '10 detik', '20 detik', '60 detik', '', '', 'C'],
+      ['越南文', 'Cần chà tay ít nhất bao nhiêu giây?', '5 giây', '10 giây', '20 giây', '60 giây', '', '', 'C'],
+      ['英文', 'Should you wash your hands before touching a patient?', 'Yes', 'No', '', '', '', '', 'A'],
+    ]);
+    ws['!cols'] = [{ wch: 12 }, { wch: 46 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 10 }];
+    XLSX.utils.book_append_sheet(wb, ws, '題目');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
+      ['欄位', '說明'],
+      ['適用語言', '全部／印尼文／越南文／英文，可填多個，用頓號或逗號分隔；空白 = 全部'],
+      ['題目', '必填'],
+      ['選項A、選項B', '必填'],
+      ['選項C～F', '選填，最多 6 個選項，中間不要空格跳過'],
+      ['正確答案', '填 A～F（或 1～6）'],
+      ['', '第一列標題請勿修改；範例列可以刪掉'],
+    ]), '說明');
+    XLSX.writeFile(wb, '題目匯入範本.xlsx');
+  } catch (e) { toast('無法下載範本：' + e.message); }
+}
+
+function parseLangCell(v) {
+  v = String(v ?? '').trim();
+  if (!v || /全部|所有|^all$/i.test(v)) return { langs: [] };
+  const set = new Set(); let bad = '';
+  v.split(/[、,，\/;；\s]+/).filter(Boolean).forEach(x => {
+    const k = x.toLowerCase();
+    if (/印尼|^id$|indo/.test(k)) set.add('id');
+    else if (/越南|^vi$|^vn$|viet/.test(k)) set.add('vi');
+    else if (/英|^en$|eng/.test(k)) set.add('en');
+    else bad = x;
+  });
+  if (bad) return { err: `看不懂的語言「${bad}」` };
+  const langs = ['id', 'vi', 'en'].filter(l => set.has(l));
+  return { langs: langs.length === 3 ? [] : langs };
+}
+
+async function qParse(input) {
+  const f = input.files[0]; if (!f) return;
+  $('#qprev').innerHTML = '<div class="muted">讀取中…</div>'; $('#qimpbar').style.display = 'none';
+  try {
+    await loadScript(XLSX_URL);
+    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false });
+    const norm = v => String(v ?? '').replace(/\s/g, '').replace(/[（(].*?[)）]/g, '');
+    const hi = rows.findIndex(r => r.some(c => norm(c) === '題目'));
+    if (hi < 0) throw new Error('找不到標題列，第一列要有「題目」欄位（建議用範本）');
+    const head = rows[hi].map(norm);
+    const col = name => head.findIndex(h => h === name || (name === '正確答案' && h === '答案'));
+    const ci = { lang: col('適用語言'), text: col('題目'), ans: col('正確答案'), opts: 'ABCDEF'.split('').map(L => col('選項' + L)) };
+    if (ci.ans < 0 || ci.opts[0] < 0 || ci.opts[1] < 0) throw new Error('缺少必要欄位：選項A、選項B、正確答案');
+    const get = (r, i) => i < 0 ? '' : String(r[i] ?? '').trim();
+    const list = [];
+    rows.slice(hi + 1).forEach((r, k) => {
+      if (!r.some(c => String(c ?? '').trim())) return; // 空白列
+      const row = { line: hi + k + 2, err: [] };
+      const lp = parseLangCell(get(r, ci.lang));
+      if (lp.err) row.err.push(lp.err); row.langs = lp.langs || [];
+      const key = row.langs.length === 1 ? row.langs[0] : 'zh';
+      const text = get(r, ci.text);
+      if (!text) row.err.push('沒有題目');
+      const raw = ci.opts.map(i => get(r, i));
+      const last = raw.reduce((m, v, i) => v ? i : m, -1);
+      const opts = raw.slice(0, last + 1);
+      if (opts.length < 2) row.err.push('至少要 2 個選項');
+      if (opts.some(v => !v)) row.err.push('選項中間有空白');
+      const a = get(r, ci.ans).toUpperCase().replace(/[^A-F1-6]/g, '');
+      const ans = /^[A-F]$/.test(a) ? a.charCodeAt(0) - 64 : /^[1-6]$/.test(a) ? +a : 0;
+      if (!ans) row.err.push('正確答案要填 A～F');
+      else if (ans > opts.length) row.err.push(`正確答案 ${String.fromCharCode(64 + ans)} 沒有對應的選項`);
+      row.q = { text: { [key]: text }, options: opts.map(o => ({ [key]: o })), answer: ans, langs: row.langs };
+      row.view = { text, opts, ans };
+      list.push(row);
+    });
+    if (!list.length) throw new Error('檔案裡沒有題目');
+    S.qimport = list;
+    const ok = list.filter(r => !r.err.length).length, bad = list.length - ok;
+    $('#qprev').innerHTML = `<p style="margin:.4rem 0"><b>共 ${list.length} 列：<span class="ok" style="color:var(--good)">可匯入 ${ok} 題</span>${bad ? `，<span style="color:var(--bad)">${bad} 列有錯誤（不會匯入）</span>` : ''}</b></p>
+      <div class="qprev"><table class="tbl"><thead><tr><th>列</th><th>適用語言</th><th>題目與選項</th><th>狀態</th></tr></thead><tbody>
+      ${list.map(r => `<tr class="${r.err.length ? 'bad' : ''}"><td>${r.line}</td><td>${langsLabel(r.langs)}</td>
+        <td><b>${esc(r.view.text || '（空白）')}</b><br>${r.view.opts.map((o, i) => `<span class="${i + 1 === r.view.ans ? 'ans' : ''}">${String.fromCharCode(65 + i)}. ${esc(o)}${i + 1 === r.view.ans ? ' ✓' : ''}</span>`).join('<br>')}</td>
+        <td>${r.err.length ? `<span class="no">${r.err.map(esc).join('<br>')}</span>` : '<span class="ok">✓</span>'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+    $('#qimpbar').style.display = ok ? '' : 'none';
+    $('#qigo').textContent = `匯入 ${ok} 題`;
+  } catch (e) {
+    S.qimport = null;
+    $('#qprev').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+  }
+}
+
+async function qDoImport() {
+  const good = (S.qimport || []).filter(r => !r.err.length).map(r => r.q);
+  if (!good.length) return;
+  const replace = (document.querySelector('input[name=qmode]:checked') || {}).value === 'replace';
+  if (replace && !confirmReplace) { confirmReplace = true; $('#qierr').textContent = `確定要刪除現有 ${S.adminCourse.questions.length} 題並換成匯入的 ${good.length} 題嗎？再按一次「匯入」確認。`; return; }
+  confirmReplace = false;
+  $('#qigo').disabled = true; modalLock = true;
+  try {
+    const r = await adm('importQuestions', { courseId: S.adminCourse.course.id, questions: good, replace });
+    modalLock = false; closeModal(); toast(`已匯入 ${r.imported} 題`);
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
+  } catch (e) {
+    modalLock = false;
+    if (e.code === 'AUTH') return;
+    $('#qierr').textContent = e.code === 'BAD_ROW' || e.code === 'TOO_MANY' ? e.message : adminErr(e); $('#qigo').disabled = false;
+  }
+}
+let confirmReplace = false;
 
 /* 題目編輯 */
 function editQ(id) {
@@ -1771,6 +2182,7 @@ window.App = {
   retake: id => viewQuiz(id),
   adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
   editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang, pageAudio, paOne, paBatch, paDel, fbPick, fbEdit, fbSend, exportFb,
+  seen: item => views.mark(item), importQ, qTemplate, qParse, qDoImport, flyer,
 };
 route();
 </script>
