@@ -253,7 +253,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
 /* ======================== 設定 ======================== */
 const API_URL = 'https://learning-api.jasminelian7.workers.dev'; // ← 貼上 Cloudflare Worker 網址，例如 https://learning-api.xxxx.workers.dev
 const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const IMG_MAX = 1920;          // 圖片最長邊（上傳前自動縮圖）
+const IMG_MAX = 1600;          // 圖片最長邊（上傳前自動縮圖）
 const VIDEO_MAX_MB = 95;       // 影片檔上傳上限（Cloudflare 免費方案單次上傳上限 100MB）
 const FLUSH_EVERY = 30;        // 每累積幾秒學習時間回報一次
 const IDLE_LIMIT = 5 * 60e3;   // 超過 5 分鐘沒有操作就停止計時
@@ -1011,7 +1011,7 @@ function setProg(text, frac) {
   el.innerHTML = esc(text) + (frac !== undefined ? `<div class="bar2"><i style="width:${Math.round(frac * 100)}%"></i></div>` : '');
 }
 const blobToB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
-const canvasBlob = (cv, type = 'image/jpeg', q = 0.85) => new Promise(res => cv.toBlob(res, type, q));
+const canvasBlob = (cv, type = 'image/jpeg', q = 0.8) => new Promise(res => cv.toBlob(res, type, q));
 
 function uploadBlob(blob, name, onProgress) {
   return new Promise((res, rej) => {
@@ -1088,7 +1088,7 @@ async function uploadPages(count, makeBlob, baseName, label) {
       .then(id => { ids[k] = id; done++; setProg(`${label}：已上傳 ${done} / ${count} 頁`, done / count); })
       .finally(() => inflight.delete(p));
     inflight.add(p);
-    if (inflight.size >= 3) await Promise.race(inflight);
+    if (inflight.size >= 6) await Promise.race(inflight);
   }
   await Promise.all(inflight);
   if (ids.some(x => !x)) throw new Error('部分頁面上傳失敗');
