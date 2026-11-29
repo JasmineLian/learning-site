@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Online Learning</title>
+<style>
+:root{
+  --bg:#f3f5f4; --card:#fff; --ink:#1d2725; --muted:#6b7975; --line:#e2e7e5;
+  --pri:#0f766e; --pri-d:#0b5c56; --pri-l:#e3f3f1; --warn:#b45309; --bad:#c2410c; --good:#15803d;
+  --r:14px; --sh:0 1px 2px rgba(16,40,36,.06),0 4px 16px rgba(16,40,36,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--pri)}
+h1,h2,h3,h4{margin:0 0 .4em;line-height:1.3}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem}
+.muted{color:var(--muted)} .sm{font-size:.85rem}
+.hidden{display:none!important}
+
+/* buttons & inputs */
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:.6em 1.1em;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4em;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:#c7d1ce;background:#f8faf9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri-d)}
+.btn.danger{color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:rgba(0,0,0,.05)}
+.btn.sm{padding:.35em .75em;font-size:.85rem;border-radius:8px}
+.btn.lg{padding:.85em 1.2em;font-size:1.05rem}
+.btn.block{width:100%}
+.btn.icon{padding:.35em .6em}
+.link{text-decoration:none;font-weight:600;display:inline-block;margin:.2em 0 .8em}
+input,textarea,select{font:inherit;color:inherit}
+.fld{display:block;margin:0 0 1rem}
+.fld>span{display:block;font-weight:600;margin-bottom:.35em;font-size:.95rem}
+.fld input,.fld textarea,.fld select,.inp{width:100%;padding:.7em .85em;border:1px solid #cfd8d5;border-radius:10px;background:#fff;outline:none;transition:.15s}
+.fld input:focus,.fld textarea:focus,.inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-l)}
+.fld textarea{resize:vertical}
+.req{color:var(--bad);font-style:normal}
+.err{color:var(--bad);min-height:1.2em;margin:.2em 0 .8em;font-size:.92rem}
+.hint{color:var(--muted);font-size:.85rem;margin:.2em 0 .9em}
+.chk{display:flex;align-items:center;gap:.5em;font-weight:600;margin:.5em 0 1em;cursor:pointer}
+.chk input{width:1.15em;height:1.15em;accent-color:var(--pri)}
+
+/* layout */
+.wrap{max-width:980px;margin:0 auto;padding:1.1rem 1rem 4rem}
+.narrow{max-width:440px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.narrow2{max-width:720px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid #edf1ef}
+.pad{padding:1.3rem}
+.row-btns{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.row-btns.end{justify-content:flex-end}
+.empty{color:var(--muted);text-align:center;padding:1.6rem}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.4rem 0 1rem;flex-wrap:wrap}
+.page-head h1{margin:0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.1em .55em;border-radius:6px;background:#eef1f0;color:var(--muted);vertical-align:middle}
+.tag.ok{background:#dcfce7;color:var(--good)}
+.pill{font-size:.8rem;background:var(--pri-l);color:var(--pri-d);padding:.2em .7em;border-radius:99px;font-weight:600}
+
+/* top bar */
+.bar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar-in{max-width:980px;margin:0 auto;padding:.55rem 1rem;display:flex;align-items:center;gap:.8rem;justify-content:space-between}
+.who{display:flex;align-items:center;gap:.6rem;min-width:0}
+.who b{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.who small{color:var(--muted);font-size:.78rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.bar-act{display:flex;align-items:center;gap:.4rem}
+.lang-sel{border:1px solid var(--line);border-radius:8px;padding:.35em .4em;background:#fff;font-size:.85rem}
+.bar.admin .bar-in{flex-wrap:wrap}
+.brand-sm{font-weight:800;color:var(--pri-d)}
+.tabs{display:flex;gap:.2rem}
+.tabs a{padding:.45em .85em;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:600}
+.tabs a.on{background:var(--pri-l);color:var(--pri-d)}
+
+/* language page */
+.lang-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;background:linear-gradient(160deg,#e6f4f1 0%,#f3f5f4 55%)}
+.hero{text-align:center;margin-bottom:1.6rem}
+.hero-icon{width:76px;height:76px;margin:0 auto .8rem;border-radius:22px;background:var(--pri);display:grid;place-items:center;box-shadow:0 10px 30px rgba(15,118,110,.3)}
+.hero h1{font-size:1.7rem}
+.lang-list{width:100%;max-width:400px;display:grid;gap:.75rem}
+.lang-btn{display:flex;align-items:center;gap:1rem;width:100%;padding:1.05rem 1.2rem;border:1px solid #dfe7e4;border-radius:16px;background:#fff;font:inherit;font-size:1.12rem;font-weight:600;cursor:pointer;box-shadow:var(--sh);transition:.15s;text-align:left}
+.lang-btn:hover{border-color:var(--pri);transform:translateY(-1px)}
+.lang-btn .badge{width:44px;height:44px;border-radius:12px;background:var(--pri-l);color:var(--pri-d);display:grid;place-items:center;font-size:.85rem;font-weight:800;letter-spacing:.04em;flex:none}
+.lang-btn .arrow{margin-left:auto;color:var(--muted);font-size:1.4rem}
+.editor-entry{margin-top:2.4rem;color:var(--muted);font-size:.85rem;text-decoration:none}
+.editor-entry:hover{color:var(--pri)}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.topline .link{margin:0}
+
+/* course list */
+.greet{margin:.6rem 0 1.1rem}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.course-card{text-decoration:none;color:inherit;overflow:hidden;display:flex;flex-direction:column;transition:.15s}
+.course-card:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(16,40,36,.1)}
+.cover{aspect-ratio:16/9;background:linear-gradient(135deg,#cfe9e4,#e9f3f1);position:relative;overflow:hidden;display:grid;place-items:center}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .ph{font-size:2.2rem;opacity:.55}
+.cc-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;flex:1}
+.cc-body h3{margin-bottom:.25em}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 .7em;font-size:.9rem}
+.meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto;font-size:.82rem}
+.meta span{background:#f1f4f3;padding:.2em .6em;border-radius:6px;color:var(--muted)}
+.meta .sc{background:#dcfce7;color:var(--good);font-weight:700}
+
+/* course page */
+.ctitle{font-size:1.45rem;margin-top:.2rem}
+.cdesc{color:#3b4846;margin:.2rem 0 1.2rem}
+.mats{display:grid;gap:1rem}
+.mat{padding:1rem;overflow:hidden}
+.mat-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.mat-head h3{margin:0}
+.num{width:28px;height:28px;border-radius:8px;background:var(--pri-l);color:var(--pri-d);font-weight:800;display:grid;place-items:center;flex:none;font-size:.9rem}
+.slides{position:relative}
+.sl-stage{background:#1b2422;border-radius:10px;overflow:hidden;position:relative;min-height:180px;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.sl-img{display:none;max-width:100%;max-height:72vh;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.sl-img.on{display:block}
+.sl-img.broken{min-height:180px;min-width:200px}
+.sl-ctl{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+.sl-count{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.slides:fullscreen{background:#000;display:flex;flex-direction:column;justify-content:center;padding:1rem}
+.slides:fullscreen .sl-stage{flex:1;background:#000}
+.slides:fullscreen .sl-img{max-height:calc(100vh - 90px)}
+.slides:fullscreen .sl-ctl .btn{background:#222;color:#fff;border-color:#333}
+.slides.fs-fallback{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;justify-content:center;padding:1rem}
+.slides.fs-fallback .sl-stage{flex:1;background:#000}
+.slides.fs-fallback .sl-img{max-height:calc(100vh - 90px)}
+.player{position:relative;aspect-ratio:16/9;background:#1b2422;border-radius:10px;overflow:hidden;cursor:pointer;display:grid;place-items:center}
+.player img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.player .play-btn{position:relative;width:74px;height:74px;border-radius:50%;background:rgba(15,118,110,.92);color:#fff;font-size:1.9rem;display:grid;place-items:center;padding-left:6px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:.15s}
+.player:hover .play-btn{transform:scale(1.07)}
+.player .play-tip{position:absolute;bottom:.7rem;left:0;right:0;text-align:center;color:#fff;font-weight:600;font-size:.9rem;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.player.playing{cursor:default}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.quiz-cta{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.2rem;margin-top:1.2rem;border:2px solid var(--pri-l);flex-wrap:wrap}
+.quiz-cta p{margin:0}
+
+/* quiz */
+fieldset.q{border:1px solid #edf1ef;margin:0 0 1rem;padding:1.1rem}
+fieldset.q legend{float:left;width:100%;font-weight:600;margin-bottom:.8rem;display:flex;gap:.6rem}
+fieldset.q legend+*{clear:both}
+fieldset.q.miss{border-color:var(--bad);box-shadow:0 0 0 3px #fde4d8}
+.qn{background:var(--pri);color:#fff;border-radius:8px;min-width:28px;height:28px;display:grid;place-items:center;font-size:.9rem;flex:none}
+.opt{display:flex;align-items:flex-start;gap:.7rem;padding:.75rem .9rem;border:1px solid var(--line);border-radius:10px;margin-bottom:.5rem;cursor:pointer;transition:.12s}
+.opt:hover{background:#f8faf9}
+.opt input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--pri);flex:none}
+.opt:has(input:checked){border-color:var(--pri);background:var(--pri-l)}
+.result{text-align:center}
+.score-ring{--p:0;width:150px;height:150px;border-radius:50%;margin:0 auto 1rem;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#e8edeb 0)}
+.score-ring span{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:2.6rem;font-weight:800;color:var(--c)}
+.score-ring.good{--c:var(--good)} .score-ring.mid{--c:var(--warn)} .score-ring.low{--c:var(--bad)}
+.wrong{text-align:left;background:#fff7ed;border-radius:10px;padding:.9rem 1rem .5rem;margin:1rem 0}
+.wrong h4{color:var(--bad)}
+.wrong ol{margin:.3rem 0 .5rem;padding-left:1.6rem}
+.wrong li{margin-bottom:.35rem}
+.allok{font-size:1.15rem;font-weight:700;color:var(--good)}
+.result .row-btns{justify-content:center}
+
+/* admin */
+.alist,.mlist{display:grid;gap:.7rem}
+.arow,.mrow{display:flex;align-items:center;gap:1rem;padding:.75rem}
+.mrow{border:1px solid var(--line);border-radius:12px}
+.thumb{width:112px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#cfe9e4,#e9f3f1);flex:none;position:relative;display:grid;place-items:center;color:var(--pri-d);font-size:1.4rem}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arow-main,.mrow-main{flex:1;min-width:0}
+.arow-act{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end}
+.langdots{display:flex;gap:.25rem;margin-top:.3rem}
+.langdots i{font-style:normal;font-size:.68rem;font-weight:700;padding:.05em .4em;border-radius:4px;background:#f0f2f1;color:#a5b0ad}
+.langdots i.on{background:var(--pri-l);color:var(--pri-d)}
+.sec{font-size:1.1rem;margin:0}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.8rem;flex-wrap:wrap}
+section.card{margin-bottom:1.1rem}
+.add-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .4rem}
+.ltabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:.6rem;flex-wrap:wrap}
+.ltab{border:0;background:none;font:inherit;font-weight:600;padding:.5em .9em;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:.35em}
+.ltab.on{color:var(--pri-d);border-bottom-color:var(--pri)}
+.ltab .dot{width:7px;height:7px;border-radius:50%;background:#d5dcda}
+.ltab .dot.on{background:var(--good)}
+.lform[data-al="zh"] .li:not([data-l="zh"]),
+.lform[data-al="id"] .li:not([data-l="id"]),
+.lform[data-al="vi"] .li:not([data-l="vi"]),
+.lform[data-al="en"] .li:not([data-l="en"]){display:none}
+.qlist{padding-left:1.4rem;margin:0}
+.qrow{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:0}
+.qrow{display:list-item}
+.qrow>.qflex{display:flex;gap:1rem;align-items:flex-start}
+.optlist{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.2rem;font-size:.92rem;color:#475553}
+.optlist li.correct{color:var(--good);font-weight:700}
+.optedit{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.optedit .ol{font-weight:800;color:var(--muted);width:1.2em}
+.optedit input[type=radio]{width:1.25em;height:1.25em;accent-color:var(--good);flex:none;cursor:pointer}
+.optedit .li{flex:1;padding:.55em .75em;border:1px solid #cfd8d5;border-radius:9px}
+.prog{font-weight:600;color:var(--pri-d);min-height:1.4em;margin:.3rem 0}
+.prog .bar2{height:6px;background:#e5ecea;border-radius:9px;overflow:hidden;margin-top:.35rem}
+.prog .bar2 i{display:block;height:100%;background:var(--pri);width:0;transition:width .2s}
+.warnbox{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;padding:.7rem .9rem;font-size:.9rem;margin:.6rem 0}
+
+/* report */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{padding:.9rem 1rem}
+.stat b{display:block;font-size:1.5rem;color:var(--pri-d);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.85rem}
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem;align-items:center}
+.filters .inp{max-width:260px;padding:.55em .8em}
+.filters select.inp{max-width:240px}
+.tbl-wrap{overflow:auto;border-radius:var(--r)}
+table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
+.tbl th,.tbl td{padding:.6rem .7rem;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{background:#f6f8f7;font-weight:700;color:#3f4c4a;cursor:pointer;user-select:none;position:sticky;top:0}
+.tbl th.sorted::after{content:" ▾"} .tbl th.sorted.asc::after{content:" ▴"}
+.tbl tbody tr.main{cursor:pointer}
+.tbl tbody tr.main:hover{background:#f8fbfa}
+.tbl td.nr{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.detail td{background:#fafcfb;white-space:normal}
+.tbl .sub{width:100%;border-collapse:collapse;font-size:.85rem}
+.tbl .sub th{background:none;position:static;cursor:default;color:var(--muted)}
+.tbl .sub td,.tbl .sub th{border-bottom:1px dashed var(--line);padding:.4rem .5rem}
+.score-b{font-weight:800}
+.score-b.good{color:var(--good)} .score-b.mid{color:var(--warn)} .score-b.low{color:var(--bad)}
+
+/* modal / toast / loading */
+.modal{position:fixed;inset:0;background:rgba(15,28,26,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;overflow:auto}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:1.3rem;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
+.modal-box.wide{max-width:900px}
+.modal-x{position:absolute;top:.6rem;right:.6rem}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2725;color:#fff;padding:.7rem 1.1rem;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.loading{display:grid;place-items:center;min-height:40vh;color:var(--muted)}
+.spin{width:34px;height:34px;border:3px solid #d7e2df;border-top-color:var(--pri);border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto .7rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cfg-warn{background:#fef3c7;color:#78350f;padding:.6rem 1rem;text-align:center;font-size:.9rem}
+
+@media (max-width:640px){
+  .arow,.mrow{flex-wrap:wrap}
+  .thumb{width:92px}
+  .arow-act{width:100%;justify-content:flex-start}
+  .bar.admin .tabs{order:3;width:100%}
+  .ctitle{font-size:1.25rem}
+  .quiz-cta .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ======================== 設定 ======================== */
+const API_URL = 'PASTE_YOUR_WORKER_URL_HERE'; // ← 貼上 Cloudflare Worker 網址，例如 https://learning-api.xxxx.workers.dev
+const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const IMG_MAX = 1920;          // 圖片最長邊（上傳前自動縮圖）
+const VIDEO_MAX_MB = 95;       // 影片檔上傳上限（Cloudflare 免費方案單次上傳上限 100MB）
+const FLUSH_EVERY = 30;        // 每累積幾秒學習時間回報一次
+const IDLE_LIMIT = 5 * 60e3;   // 超過 5 分鐘沒有操作就停止計時
+const MEDIA_LIMIT = 20 * 60e3; // 按下播放影片後，20 分鐘內不操作也照算
+
+/* ======================== 多語 ======================== */
+const LANG_NAMES = { id: 'Bahasa Indonesia', vi: 'Tiếng Việt', en: 'English' };
+const LANG_ZH = { id: '印尼文', vi: '越南文', en: '英文' };
+const ED_LANGS = [['zh', '中文'], ['id', 'Indonesia'], ['vi', 'Tiếng Việt'], ['en', 'English']];
+
+const L10N = {
+  id: {
+    siteTitle: 'Pembelajaran Online', loginTitle: 'Masuk untuk Belajar',
+    passportNo: 'Nomor Paspor', passportName: 'Nama sesuai Paspor', passportPh: 'Contoh: C1234567',
+    namePh: 'Sesuai yang tertulis di paspor', area: 'Wilayah Tempat Tinggal', optional: 'opsional',
+    start: 'Mulai Belajar', changeLang: 'Ganti bahasa', logout: 'Keluar', hello: 'Halo, {n}',
+    myCourses: 'Pilih kursus untuk mulai belajar', noCourses: 'Belum ada kursus.', noMaterials: 'Belum ada materi.',
+    studyTime: 'Waktu belajar', lastScore: 'Nilai terakhir', notTaken: 'Belum ikut kuis',
+    nMaterials: '{n} materi', nQuestions: '{n} soal', startQuiz: 'Mulai Kuis', quiz: 'Kuis',
+    submit: 'Kirim Jawaban', answerAll: 'Silakan jawab semua soal.', yourScore: 'Nilai Anda',
+    correctOf: 'Benar {c} dari {t} soal', wrongList: 'Soal yang dijawab salah', allCorrect: 'Semua jawaban benar!',
+    retake: 'Ulangi Kuis', reviewMaterials: 'Pelajari materi lagi', backToCourses: 'Kembali ke daftar kursus',
+    prev: 'Sebelumnya', next: 'Berikutnya', tapToPlay: 'Ketuk untuk memutar video', openLink: 'Buka tautan',
+    loading: 'Memuat…', slides: 'Materi', video: 'Video', quizHint: 'Setelah selesai mempelajari materi di atas, kerjakan kuis.',
+    errRequired: 'Nomor paspor dan nama wajib diisi.', errPassport: 'Format nomor paspor tidak valid (huruf dan angka saja).',
+    errMismatch: 'Nomor paspor dan nama tidak cocok dengan data sebelumnya. Silakan periksa kembali.',
+    errNetwork: 'Koneksi gagal. Silakan coba lagi.', errGeneric: 'Terjadi kesalahan. Silakan coba lagi.',
+    sessionExpired: 'Sesi berakhir. Silakan masuk kembali.', submitting: 'Mengirim…', fullscreen: 'Layar penuh',
+  },
+  vi: {
+    siteTitle: 'Học trực tuyến', loginTitle: 'Đăng nhập để học',
+    passportNo: 'Số hộ chiếu', passportName: 'Họ tên trên hộ chiếu', passportPh: 'Ví dụ: C1234567',
+    namePh: 'Ghi đúng như trên hộ chiếu', area: 'Khu vực cư trú', optional: 'không bắt buộc',
+    start: 'Bắt đầu học', changeLang: 'Đổi ngôn ngữ', logout: 'Đăng xuất', hello: 'Xin chào, {n}',
+    myCourses: 'Chọn một khóa học để bắt đầu', noCourses: 'Chưa có khóa học nào.', noMaterials: 'Chưa có tài liệu.',
+    studyTime: 'Thời gian học', lastScore: 'Điểm gần nhất', notTaken: 'Chưa làm bài kiểm tra',
+    nMaterials: '{n} tài liệu', nQuestions: '{n} câu hỏi', startQuiz: 'Làm bài kiểm tra', quiz: 'Bài kiểm tra',
+    submit: 'Nộp bài', answerAll: 'Vui lòng trả lời tất cả các câu hỏi.', yourScore: 'Điểm của bạn',
+    correctOf: 'Đúng {c}/{t} câu', wrongList: 'Các câu trả lời sai', allCorrect: 'Bạn đã trả lời đúng tất cả!',
+    retake: 'Làm lại bài kiểm tra', reviewMaterials: 'Xem lại bài học', backToCourses: 'Về danh sách khóa học',
+    prev: 'Trước', next: 'Tiếp', tapToPlay: 'Nhấn để phát video', openLink: 'Mở liên kết',
+    loading: 'Đang tải…', slides: 'Tài liệu', video: 'Video', quizHint: 'Sau khi học xong các tài liệu ở trên, hãy làm bài kiểm tra.',
+    errRequired: 'Vui lòng nhập số hộ chiếu và họ tên.', errPassport: 'Số hộ chiếu không hợp lệ (chỉ gồm chữ và số).',
+    errMismatch: 'Số hộ chiếu và họ tên không khớp với dữ liệu trước đó. Vui lòng kiểm tra lại.',
+    errNetwork: 'Lỗi kết nối. Vui lòng thử lại.', errGeneric: 'Đã xảy ra lỗi. Vui lòng thử lại.',
+    sessionExpired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', submitting: 'Đang gửi…', fullscreen: 'Toàn màn hình',
+  },
+  en: {
+    siteTitle: 'Online Learning', loginTitle: 'Sign in to start learning',
+    passportNo: 'Passport number', passportName: 'Name on passport', passportPh: 'e.g. C1234567',
+    namePh: 'Exactly as shown on your passport', area: 'Area of residence', optional: 'optional',
+    start: 'Start learning', changeLang: 'Change language', logout: 'Log out', hello: 'Hello, {n}',
+    myCourses: 'Choose a course to start', noCourses: 'No courses yet.', noMaterials: 'No materials yet.',
+    studyTime: 'Study time', lastScore: 'Last score', notTaken: 'Quiz not taken',
+    nMaterials: '{n} materials', nQuestions: '{n} questions', startQuiz: 'Start quiz', quiz: 'Quiz',
+    submit: 'Submit answers', answerAll: 'Please answer all questions.', yourScore: 'Your score',
+    correctOf: '{c} of {t} correct', wrongList: 'Questions you got wrong', allCorrect: 'All answers correct!',
+    retake: 'Retake quiz', reviewMaterials: 'Review materials', backToCourses: 'Back to courses',
+    prev: 'Previous', next: 'Next', tapToPlay: 'Tap to play video', openLink: 'Open link',
+    loading: 'Loading…', slides: 'Material', video: 'Video', quizHint: 'When you have finished the materials above, take the quiz.',
+    errRequired: 'Passport number and name are required.', errPassport: 'Invalid passport number (letters and numbers only).',
+    errMismatch: 'This passport number and name do not match our records. Please check again.',
+    errNetwork: 'Connection failed. Please try again.', errGeneric: 'Something went wrong. Please try again.',
+    sessionExpired: 'Session expired. Please sign in again.', submitting: 'Submitting…', fullscreen: 'Fullscreen',
+  },
+};
+
+/* ======================== 狀態 ======================== */
+const S = {
+  editors: null,
+  lang: localStorage.getItem('ls_lang') || '',
+  ltoken: '', learner: null, etoken: '', editorName: '',
+  config: null, course: null, adminCourse: null, report: null, rq: null, qdraft: null,
+};
+try {
+  const l = JSON.parse(sessionStorage.getItem('ls_learner') || 'null');
+  if (l) { S.ltoken = l.token; S.learner = l.learner; }
+  const e = JSON.parse(sessionStorage.getItem('ls_editor') || 'null');
+  if (e) { S.etoken = e.token; S.editorName = e.name; }
+} catch (e) {}
+
+/* ======================== 工具 ======================== */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl2br = s => esc(s).replace(/\n/g, '<br>');
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+function t(k, v) {
+  let s = (L10N[S.lang] || L10N.en)[k] || L10N.en[k] || k;
+  if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]);
+  return s;
+}
+function tr(o) {
+  if (!o) return '';
+  if (typeof o === 'string') return o;
+  return o[S.lang] || o.en || o.zh || o.id || o.vi || '';
+}
+function zh(o) {
+  if (!o) return '';
+  if (typeof o === 'string') return o;
+  return o.zh || o.en || o.id || o.vi || '';
+}
+const API_BASE = API_URL.replace(/\/+$/, '');
+const imgUrl = key => `${API_BASE}/file/${encodeURIComponent(key)}`;
+const driveImg = (id, w = 1000) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+function fmtShort(sec) {
+  sec = Number(sec) || 0;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+function fmtDur(sec) {
+  sec = Number(sec) || 0;
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  return h ? `${h} 小時 ${m} 分` : m ? `${m} 分 ${s} 秒` : `${s} 秒`;
+}
+const scoreCls = s => s >= 80 ? 'good' : s >= 60 ? 'mid' : 'low';
+
+let toastTimer;
+function toast(msg, ms = 2600) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), ms);
+}
+
+class ApiErr extends Error { constructor(code, msg) { super(msg || code); this.code = code; } }
+async function api(action, payload = {}, opt = {}) {
+  const body = JSON.stringify({ action, token: opt.admin ? S.etoken : S.ltoken, ...payload });
+  let res;
+  try {
+    const r = await fetch(API_URL, { method: 'POST', body, keepalive: !!opt.keepalive });
+    res = await r.json();
+  } catch (e) { throw new ApiErr('NETWORK'); }
+  if (!res.ok) {
+    if (res.error === 'AUTH' && !opt.quiet) {
+      if (opt.admin) { clearEditor(); toast('登入逾時，請重新登入'); go('#/admin'); }
+      else { clearLearner(); toast(t('sessionExpired')); go('#/login'); }
+    }
+    throw new ApiErr(res.error, res.message);
+  }
+  return res.data;
+}
+const adm = (a, p, o = {}) => api(a, p, { ...o, admin: true });
+
+function clearLearner() { S.ltoken = ''; S.learner = null; sessionStorage.removeItem('ls_learner'); }
+function clearEditor() { S.etoken = ''; S.editorName = ''; sessionStorage.removeItem('ls_editor'); }
+
+function learnerErr(e) {
+  return ({ REQUIRED: t('errRequired'), BAD_PASSPORT: t('errPassport'), NAME_MISMATCH: t('errMismatch'), NETWORK: t('errNetwork') })[e.code] || t('errGeneric');
+}
+function adminErr(e) {
+  return ({ NETWORK: '連線失敗，請再試一次', BAD_LOGIN: '帳號或密碼錯誤', LOCKED: '錯誤次數過多，請 10 分鐘後再試',
+            REQUIRED: '必填欄位未填', NOT_FOUND: '資料不存在（可能已被刪除）', BAD_ANSWER: '請設定正確答案',
+            EXISTS: '這個帳號已經存在', BAD_ACCOUNT: '帳號只能用英文、數字和 _ . @ -（3～40 字）', WEAK_PW: '密碼至少 6 個字',
+            SELF: '不能刪除自己的帳號', LAST: '至少要保留一個編輯者帳號', NOT_CONFIGURED: '後台尚未綁定 D1 或 R2，請檢查 Worker 設定' })[e.code]
+         || ('發生錯誤：' + (e.message || e.code));
+}
+
+function render(html) {
+  $('#app').innerHTML = (API_URL.startsWith('http') ? '' : '<div class="cfg-warn">尚未設定 API_URL：請在 index.html 最上方貼上 Cloudflare Worker 網址</div>') + html;
+  enhance(document);
+}
+function loading() { render(`<div class="loading"><div><div class="spin"></div>${esc(S.lang ? t('loading') : '載入中…')}</div></div>`); }
+
+function enhance(root) {
+  root.querySelectorAll('.lform').forEach(el => { if (!el._b) { el._b = 1; el.addEventListener('input', () => refreshDots(el)); } refreshDots(el); });
+  root.querySelectorAll('.slides').forEach(el => {
+    if (el._b) return; el._b = 1;
+    const stage = el.querySelector('.sl-stage'); let x0 = null;
+    stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 45) slide(el.id, dx < 0 ? 1 : -1);
+    });
+  });
+}
+
+/* modal */
+let modalLock = false;
+function openModal(html, opt = {}) {
+  const box = $('#modal-box');
+  box.className = 'modal-box' + (opt.wide ? ' wide' : '');
+  box.innerHTML = `<button class="btn ghost sm modal-x" onclick="App.closeModal()" aria-label="close">✕</button>` + html;
+  $('#modal').classList.remove('hidden');
+  enhance(box);
+}
+function closeModal() {
+  if (modalLock) return;
+  $('#modal').classList.add('hidden'); $('#modal-box').innerHTML = '';
+}
+function ask(msg, okText = '確定刪除') {
+  return new Promise(res => {
+    openModal(`<p style="margin:.4rem 2rem 1rem 0;font-weight:600">${msg}</p>
+      <div class="row-btns end"><button class="btn" id="ask-no">取消</button><button class="btn primary" id="ask-ok">${okText}</button></div>`);
+    $('#ask-no').onclick = () => { closeModal(); res(false); };
+    $('#ask-ok').onclick = () => { closeModal(); res(true); };
+  });
+}
+
+/* ======================== 學習時間計時 ======================== */
+const tracker = {
+  cid: null, acc: 0, lastAct: Date.now(), mediaUntil: 0, tick: null,
+  start(cid) {
+    if (this.cid && this.cid !== cid) this.flush();
+    this.cid = cid; this.lastAct = Date.now();
+    if (!this.tick) this.tick = setInterval(() => this.step(), 1000);
+  },
+  stop() { this.flush(); this.cid = null; this.mediaUntil = 0; },
+  touch() { this.lastAct = Date.now(); },
+  media() { this.lastAct = Date.now(); this.mediaUntil = Date.now() + MEDIA_LIMIT; },
+  active() {
+    if (document.hidden) return false;
+    const now = Date.now();
+    if (now - this.lastAct < IDLE_LIMIT) return true;
+    if (now < this.mediaUntil) return true;
+    if ($$('video').some(v => !v.paused && !v.ended)) return true;
+    if (document.activeElement && document.activeElement.tagName === 'IFRAME' && now - this.lastAct < MEDIA_LIMIT) return true;
+    return false;
+  },
+  step() {
+    if (!this.cid || !S.ltoken) return;
+    if (this.active()) { this.acc++; if (this.acc >= FLUSH_EVERY) this.flush(); }
+  },
+  flush() {
+    if (!this.cid || this.acc < 1 || !S.ltoken) return;
+    const sec = this.acc, cid = this.cid; this.acc = 0;
+    api('track', { courseId: cid, seconds: sec }, { keepalive: true, quiet: true })
+      .catch(() => { if (this.cid === cid) this.acc = Math.min(this.acc + sec, 290); });
+  },
+};
+['mousemove', 'keydown', 'touchstart', 'scroll', 'click', 'wheel'].forEach(ev =>
+  window.addEventListener(ev, () => tracker.touch(), { passive: true }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) tracker.flush(); else tracker.touch(); });
+window.addEventListener('pagehide', () => tracker.flush());
+
+/* ======================== 路由 ======================== */
+window.addEventListener('hashchange', route);
+async function route() {
+  const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
+  tracker.stop();
+  modalLock = false; closeModal();
+  window.scrollTo(0, 0);
+  try {
+    if (parts[0] === 'admin') {
+      document.documentElement.lang = 'zh-Hant'; document.title = '學習網站管理';
+      if (!S.etoken) return viewAdminLogin();
+      if (parts[1] === 'course') return await viewAdminCourse(parts[2]);
+      if (parts[1] === 'report') return await viewAdminReport();
+      if (parts[1] === 'settings') return await viewAdminSettings();
+      return await viewAdminCourses();
+    }
+    document.documentElement.lang = S.lang || 'en';
+    document.title = S.lang ? t('siteTitle') : 'Online Learning';
+    if (!parts.length) return (S.ltoken && S.lang) ? go('#/courses') : viewLang();
+    if (!S.lang) return go('#/');
+    if (parts[0] === 'login') return await viewLogin();
+    if (!S.ltoken) return go('#/login');
+    if (parts[0] === 'courses') return await viewCourses();
+    if (parts[0] === 'course') return await viewCourse(parts[1]);
+    if (parts[0] === 'quiz') return await viewQuiz(parts[1]);
+    go('#/');
+  } catch (e) {
+    if (e.code === 'AUTH') return;
+    const isAdmin = parts[0] === 'admin';
+    render(`<div class="narrow"><div class="card pad" style="text-align:center">
+      <p>${esc(isAdmin ? adminErr(e) : learnerErr(e))}</p>
+      <button class="btn primary" onclick="App.route()">${isAdmin ? '重新整理' : '↻'}</button></div></div>`);
+  }
+}
+
+/* ======================== 學員端 ======================== */
+const BOOK_SVG = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>';
+
+function viewLang() {
+  render(`<div class="lang-page">
+    <div class="hero"><div class="hero-icon">${BOOK_SVG}</div>
+      <h1>Online Learning</h1>
+      <p class="muted">Pilih bahasa · Chọn ngôn ngữ · Choose a language</p></div>
+    <div class="lang-list">
+      ${['id', 'vi', 'en'].map(l => `<button class="lang-btn" onclick="App.pickLang('${l}')">
+        <span class="badge">${l.toUpperCase()}</span><span>${LANG_NAMES[l]}</span><span class="arrow">›</span></button>`).join('')}
+    </div>
+    <a class="editor-entry" href="#/admin">編輯者登入</a>
+  </div>`);
+}
+
+function pickLang(l) { S.lang = l; localStorage.setItem('ls_lang', l); go(S.ltoken ? '#/courses' : '#/login'); }
+function setLang(l) { S.lang = l; localStorage.setItem('ls_lang', l); route(); }
+
+async function viewLogin() {
+  if (S.ltoken) return go('#/courses');
+  render(`<div class="narrow">
+    <div class="topline"><a href="#/" class="link">‹ ${t('changeLang')}</a><span class="pill">${LANG_NAMES[S.lang]}</span></div>
+    <div class="card pad">
+      <h2>${t('loginTitle')}</h2>
+      <form id="lf" autocomplete="off" novalidate>
+        <label class="fld"><span>${t('passportNo')} <em class="req">*</em></span>
+          <input name="passport" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="${esc(t('passportPh'))}"></label>
+        <label class="fld"><span>${t('passportName')} <em class="req">*</em></span>
+          <input name="name" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="${esc(t('namePh'))}"></label>
+        <label class="fld"><span>${t('area')} <small class="muted">(${t('optional')})</small></span>
+          <input name="area" list="areas" maxlength="50"><datalist id="areas"></datalist></label>
+        <p class="err" id="lerr"></p>
+        <button class="btn primary block lg" type="submit">${t('start')}</button>
+      </form>
+    </div></div>`);
+  const f = $('#lf');
+  f.passport.addEventListener('input', e => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p, p); });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const passport = f.passport.value.trim(), name = f.name.value.trim(), area = f.area.value.trim();
+    if (!passport || !name) { $('#lerr').textContent = t('errRequired'); (passport ? f.name : f.passport).focus(); return; }
+    const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = t('loading');
+    try {
+      const r = await api('learnerLogin', { passport, name, area, lang: S.lang });
+      S.ltoken = r.token; S.learner = r.learner;
+      sessionStorage.setItem('ls_learner', JSON.stringify({ token: r.token, learner: r.learner }));
+      go('#/courses');
+    } catch (err) {
+      $('#lerr').textContent = learnerErr(err); btn.disabled = false; btn.textContent = t('start');
+    }
+  });
+  try {
+    if (!S.config) S.config = await api('getConfig', {}, { quiet: true });
+    $('#areas') && ($('#areas').innerHTML = S.config.areas.map(a => `<option value="${esc(a)}">`).join(''));
+  } catch (e) {}
+}
+
+function learnerHeader() {
+  const L = S.learner || {};
+  return `<header class="bar"><div class="bar-in">
+    <div class="who"><span class="avatar">${esc((L.name || '?')[0])}</span><div><b>${esc(L.name)}</b><small>${esc(L.passport)}</small></div></div>
+    <div class="bar-act">
+      <select class="lang-sel" onchange="App.setLang(this.value)" aria-label="language">
+        ${['id', 'vi', 'en'].map(l => `<option value="${l}" ${l === S.lang ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}
+      </select>
+      <button class="btn ghost sm" onclick="App.logout()">${t('logout')}</button>
+    </div></div></header>`;
+}
+
+function coverHtml(cover, w = 640) {
+  if (cover && cover.fileId) return `<img src="${imgUrl(cover.fileId, w)}" alt="" loading="lazy" onerror="this.remove()"><span class="ph">📘</span>`;
+  if (cover && cover.youtube) return `<img src="https://img.youtube.com/vi/${encodeURIComponent(cover.youtube)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="ph">▶</span>`;
+  return '<span class="ph">📘</span>';
+}
+
+async function viewCourses() {
+  loading();
+  const d = await api('listCourses');
+  render(learnerHeader() + `<main class="wrap">
+    <div class="greet"><h1>${esc(t('hello', { n: S.learner.name }))}</h1><p class="muted" style="margin:0">${t('myCourses')}</p></div>
+    ${d.courses.length ? `<div class="cgrid">${d.courses.map(c => `
+      <a class="card course-card" href="#/course/${c.id}">
+        <div class="cover">${coverHtml(c.cover)}</div>
+        <div class="cc-body">
+          <h3>${esc(tr(c.title))}</h3>
+          <p class="muted clamp2">${esc(tr(c.desc))}</p>
+          <div class="meta">
+            <span>${t('nMaterials', { n: c.materialCount })}</span>
+            <span>⏱ ${fmtShort(c.seconds)}</span>
+            ${c.questionCount ? (c.lastScore !== '' ? `<span class="sc">${t('lastScore')}: ${c.lastScore}</span>` : `<span>${t('notTaken')}</span>`) : ''}
+          </div>
+        </div></a>`).join('')}</div>`
+      : `<div class="card empty">${t('noCourses')}</div>`}
+  </main>`);
+}
+
+function materialHtml(m, key) {
+  const c = m.content || {};
+  let body = '';
+  if (m.type === 'slides') body = slidesHtml(c.pages || [], key);
+  else if (m.type === 'video') body = videoHtml(c);
+  else if (m.type === 'link') {
+    if (c.kind === 'youtube') body = playerHtml('youtube', c.vid, key);
+    else if (c.kind === 'drive') body = playerHtml('drive', c.vid, key);
+    else if (/^https?:\/\//i.test(c.url || '')) body = `<a class="btn primary" href="${esc(c.url)}" target="_blank" rel="noopener">${t('openLink')} ↗</a>`;
+  }
+  const title = tr(m.title) || (m.type === 'slides' ? t('slides') : t('video'));
+  return `<section class="card mat"><div class="mat-head"><span class="num">${typeof key === 'number' ? key + 1 : '▸'}</span><h3>${esc(title)}</h3></div>${body}</section>`;
+}
+
+function slidesHtml(pages, key) {
+  const id = 'sl' + key, n = pages.length;
+  return `<div class="slides" id="${id}" data-i="0" data-n="${n}">
+    <div class="sl-stage">
+      ${pages.map((p, k) => `<img class="sl-img ${k ? '' : 'on'}" ${k < 2 ? 'src' : 'data-src'}="${imgUrl(p)}" alt="${k + 1}" onerror="this.classList.add('broken')">`).join('')}
+    </div>
+    <div class="sl-ctl">
+      ${n > 1 ? `<button class="btn sm" onclick="App.slide('${id}',-1)">‹ ${t('prev')}</button>
+        <span class="sl-count">1 / ${n}</span>
+        <button class="btn sm" onclick="App.slide('${id}',1)">${t('next')} ›</button>` : '<span></span>'}
+      <button class="btn ghost sm icon" onclick="App.fullscreen('${id}')" title="${esc(t('fullscreen'))}">⛶</button>
+    </div></div>`;
+}
+
+function slide(id, dir) {
+  const el = document.getElementById(id); if (!el) return;
+  const n = +el.dataset.n; let i = +el.dataset.i + dir;
+  if (i < 0 || i >= n) return;
+  el.dataset.i = i;
+  const imgs = el.querySelectorAll('.sl-img');
+  imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+  [i, i + 1].forEach(k => { const im = imgs[k]; if (im && im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
+  const cnt = el.querySelector('.sl-count'); if (cnt) cnt.textContent = `${i + 1} / ${n}`;
+  tracker.touch();
+}
+
+function fullscreen(id) {
+  const el = document.getElementById(id); if (!el) return;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  if (el.classList.contains('fs-fallback')) { el.classList.remove('fs-fallback'); return; }
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) req.call(el).catch(() => el.classList.add('fs-fallback'));
+  else el.classList.add('fs-fallback');
+}
+document.addEventListener('keydown', e => {
+  const fs = document.fullscreenElement || $('.slides.fs-fallback');
+  if (fs && fs.classList && fs.classList.contains('slides')) {
+    if (e.key === 'ArrowRight') slide(fs.id, 1);
+    if (e.key === 'ArrowLeft') slide(fs.id, -1);
+    if (e.key === 'Escape') fs.classList.remove('fs-fallback');
+  }
+});
+
+function videoHtml(c) {
+  if (!c.fileId) return '';
+  return `<div class="player playing"><video controls playsinline preload="metadata" ${c.poster ? `poster="${imgUrl(c.poster)}"` : ''}
+    src="${imgUrl(c.fileId)}" onplay="App.tracker.media()"></video></div>`;
+}
+
+function playerHtml(kind, vid, key) {
+  if (!vid) return '';
+  const poster = kind === 'youtube' ? `https://img.youtube.com/vi/${encodeURIComponent(vid)}/hqdefault.jpg` : driveImg(vid);
+  return `<div class="player" id="pl${key}" data-kind="${kind}" data-vid="${esc(vid)}" onclick="App.play('pl${key}')">
+    <img src="${poster}" alt="" onerror="this.remove()"><div class="play-btn">▶</div><div class="play-tip">${t('tapToPlay')}</div></div>`;
+}
+
+function play(id) {
+  const el = document.getElementById(id); if (!el || el.classList.contains('playing')) return;
+  const vid = encodeURIComponent(el.dataset.vid);
+  const src = el.dataset.kind === 'youtube'
+    ? `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&playsinline=1`
+    : `https://drive.google.com/file/d/${vid}/preview`;
+  el.classList.add('playing'); el.onclick = null;
+  el.innerHTML = `<iframe src="${src}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  tracker.media();
+}
+
+async function viewCourse(id) {
+  loading();
+  const d = await api('getCourse', { courseId: id });
+  S.course = d;
+  const p = d.progress;
+  render(learnerHeader() + `<main class="wrap">
+    <a class="link" href="#/courses">‹ ${t('backToCourses')}</a>
+    <h1 class="ctitle">${esc(tr(d.course.title))}</h1>
+    ${tr(d.course.desc) ? `<p class="cdesc">${nl2br(tr(d.course.desc))}</p>` : ''}
+    <div class="mats">${d.materials.map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
+    ${d.questions.length ? `<section class="card quiz-cta">
+      <div><h3>📝 ${t('quiz')} · ${t('nQuestions', { n: d.questions.length })}</h3>
+        <p class="muted sm">${p.lastScore !== '' ? `${t('lastScore')}: <b>${p.lastScore}</b>` : t('quizHint')}</p></div>
+      <a class="btn primary lg" href="#/quiz/${d.course.id}">${p.attempts ? t('retake') : t('startQuiz')}</a>
+    </section>` : ''}
+  </main>`);
+  tracker.start(id);
+}
+
+async function viewQuiz(id) {
+  if (!S.course || S.course.course.id !== id) { loading(); S.course = await api('getCourse', { courseId: id }); }
+  const d = S.course;
+  if (!d.questions.length) return go('#/course/' + id);
+  render(learnerHeader() + `<main class="wrap narrow2" id="qmain">
+    <a class="link" href="#/course/${id}">‹ ${t('reviewMaterials')}</a>
+    <h1 class="ctitle">${t('quiz')}：${esc(tr(d.course.title))}</h1>
+    <form id="qf" novalidate>
+      ${d.questions.map((q, i) => `<fieldset class="card q" id="q${i}">
+        <legend><span class="qn">${i + 1}</span><span>${nl2br(tr(q.text))}</span></legend>
+        ${q.options.map((o, k) => `<label class="opt"><input type="radio" name="q${i}" value="${k}"><span>${esc(tr(o))}</span></label>`).join('')}
+      </fieldset>`).join('')}
+      <p class="err" id="qerr"></p>
+      <button class="btn primary block lg" type="submit">${t('submit')}</button>
+    </form></main>`);
+  tracker.start(id);
+  const f = $('#qf');
+  f.addEventListener('change', e => {
+    const fs = e.target.closest('fieldset'); fs && fs.classList.remove('miss');
+    if (!f.querySelector('fieldset.miss')) $('#qerr').textContent = '';
+  });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const answers = d.questions.map((q, i) => { const c = f.querySelector(`input[name=q${i}]:checked`); return c ? +c.value : null; });
+    const missing = answers.map((a, i) => a === null ? i : -1).filter(i => i >= 0);
+    if (missing.length) {
+      missing.forEach(i => $('#q' + i).classList.add('miss'));
+      $('#qerr').textContent = t('answerAll');
+      $('#q' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = t('submitting');
+    try {
+      tracker.flush();
+      const r = await api('submitQuiz', { courseId: id, answers });
+      S.course.progress.lastScore = r.score; S.course.progress.attempts++;
+      showResult(id, r);
+    } catch (err) {
+      if (err.code === 'AUTH') return;
+      $('#qerr').textContent = learnerErr(err); btn.disabled = false; btn.textContent = t('submit');
+    }
+  });
+}
+
+function showResult(id, r) {
+  const d = S.course;
+  $('#qmain').innerHTML = `<div class="card pad result">
+    <div class="score-ring ${scoreCls(r.score)}" style="--p:${r.score}"><span>${r.score}</span></div>
+    <h2>${t('yourScore')}</h2>
+    <p>${t('correctOf', { c: r.correct, t: r.total })}</p>
+    ${r.wrong.length ? `<div class="wrong"><h4>${t('wrongList')}</h4><ol>${r.wrong.map(n =>
+      `<li value="${n}">${esc(tr(d.questions[n - 1] && d.questions[n - 1].text))}</li>`).join('')}</ol></div>`
+      : `<p class="allok">🎉 ${t('allCorrect')}</p>`}
+    <div class="row-btns">
+      <a class="btn" href="#/course/${id}">${t('reviewMaterials')}</a>
+      <button class="btn primary" onclick="App.retake('${id}')">${t('retake')}</button>
+    </div>
+    <p style="margin-top:1rem"><a class="link" href="#/courses">${t('backToCourses')}</a></p>
+  </div>`;
+  window.scrollTo(0, 0);
+}
+
+function logout() { tracker.stop(); clearLearner(); go('#/'); }
+
+/* ======================== 編輯者端 ======================== */
+function adminHeader(tab) {
+  return `<header class="bar admin"><div class="bar-in">
+    <div class="brand-sm">📘 學習網站管理</div>
+    <nav class="tabs">
+      <a href="#/admin" class="${tab === 'courses' ? 'on' : ''}">課程管理</a>
+      <a href="#/admin/report" class="${tab === 'report' ? 'on' : ''}">學員紀錄</a>
+      <a href="#/admin/settings" class="${tab === 'settings' ? 'on' : ''}">設定</a>
+    </nav>
+    <div class="bar-act"><span class="muted sm">${esc(S.editorName)}</span><button class="btn ghost sm" onclick="App.adminLogout()">登出</button></div>
+  </div></header>`;
+}
+
+function viewAdminLogin() {
+  render(`<div class="narrow">
+    <div class="topline"><a href="#/" class="link">‹ 回學員入口</a></div>
+    <div class="card pad"><h2>編輯者登入</h2>
+      <form id="af" novalidate>
+        <label class="fld"><span>帳號</span><input name="account" autocomplete="username"></label>
+        <label class="fld"><span>密碼</span><input name="password" type="password" autocomplete="current-password"></label>
+        <p class="err" id="aerr"></p>
+        <button class="btn primary block" type="submit">登入</button>
+      </form></div></div>`);
+  const f = $('#af');
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = f.querySelector('button'); btn.disabled = true;
+    try {
+      const r = await api('editorLogin', { account: f.account.value, password: f.password.value });
+      S.etoken = r.token; S.editorName = r.name;
+      sessionStorage.setItem('ls_editor', JSON.stringify({ token: r.token, name: r.name }));
+      go('#/admin');
+    } catch (err) { $('#aerr').textContent = adminErr(err); btn.disabled = false; }
+  });
+}
+function adminLogout() { clearEditor(); go('#/admin'); }
+
+function langDots(o) {
+  o = typeof o === 'string' ? { zh: o } : (o || {});
+  return `<div class="langdots">${[['zh', '中'], ['id', 'ID'], ['vi', 'VI'], ['en', 'EN']].map(([k, l]) => `<i class="${o[k] ? 'on' : ''}">${l}</i>`).join('')}</div>`;
+}
+function mvBtns(kind, id, i, n) {
+  return `<button class="btn sm icon" ${i === 0 ? 'disabled' : ''} onclick="App.move('${kind}','${id}',-1)" title="上移">↑</button>
+          <button class="btn sm icon" ${i === n - 1 ? 'disabled' : ''} onclick="App.move('${kind}','${id}',1)" title="下移">↓</button>`;
+}
+async function move(kind, id, dir) {
+  try { await adm('moveItem', { kind, id, dir }); route(); } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
+async function viewAdminCourses() {
+  loading();
+  const d = await adm('adminListCourses');
+  render(adminHeader('courses') + `<main class="wrap">
+    <div class="page-head"><h1>課程管理</h1><a class="btn primary" href="#/admin/course/new">＋ 新增課程</a></div>
+    ${d.courses.length ? `<div class="alist">${d.courses.map((c, i) => `<div class="card arow">
+      <div class="thumb">${coverHtml(c.cover, 300)}</div>
+      <div class="arow-main">
+        <b>${esc(zh(c.title))}</b> ${c.published ? '<span class="tag ok">已上架</span>' : '<span class="tag">未上架</span>'}
+        <div class="muted sm">教材 ${c.materialCount} 項 · 題目 ${c.questionCount} 題${c.updatedAt ? ' · 更新 ' + esc(c.updatedAt) : ''}</div>
+        ${langDots(c.title)}
+      </div>
+      <div class="arow-act">${mvBtns('courses', c.id, i, d.courses.length)}
+        <a class="btn sm" href="#/admin/course/${c.id}">編輯</a>
+        <button class="btn sm danger" onclick="App.delCourse('${c.id}')">刪除</button></div>
+    </div>`).join('')}</div>` : '<div class="card empty">還沒有課程，按「新增課程」開始。</div>'}
+  </main>`);
+}
+
+async function delCourse(id) {
+  if (!await ask('確定要刪除這個課程嗎？課程內的教材檔案與題目會一併刪除（學員的學習紀錄會保留）。')) return;
+  try { await adm('deleteCourse', { courseId: id }); toast('已刪除課程'); route(); } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
+/* 多語表單 */
+function lform(id, fields, activeLang = 'zh') {
+  return `<div class="lform" id="${id}" data-al="${activeLang}">
+    <div class="ltabs">${ED_LANGS.map(([k, l]) => `<button type="button" class="ltab ${k === activeLang ? 'on' : ''}" data-l="${k}" onclick="App.ltab('${id}','${k}')">${l}<i class="dot"></i></button>`).join('')}</div>
+    <p class="hint">學員看到自己選的語言；沒填的語言依序改顯示 English → 中文。</p>
+    ${fields.map(fieldHtml).join('')}
+  </div>`;
+}
+function fieldHtml(fl) {
+  const v = typeof fl.val === 'string' ? { zh: fl.val } : (fl.val || {});
+  return `<div class="fld"><span>${fl.label}${fl.req ? ' <em class="req">*</em>' : ''}</span>
+    ${ED_LANGS.map(([k]) => fl.type === 'textarea'
+      ? `<textarea class="li" data-l="${k}" data-f="${fl.f}" rows="${fl.rows || 3}">${esc(v[k] || '')}</textarea>`
+      : `<input class="li" data-l="${k}" data-f="${fl.f}" value="${esc(v[k] || '')}">`).join('')}</div>`;
+}
+function ltab(id, k) {
+  const el = document.getElementById(id); el.dataset.al = k;
+  el.querySelectorAll('.ltab').forEach(b => b.classList.toggle('on', b.dataset.l === k));
+}
+function refreshDots(el) {
+  ED_LANGS.forEach(([k]) => {
+    const has = [...el.querySelectorAll(`.li[data-l="${k}"]`)].some(i => i.value.trim());
+    const d = el.querySelector(`.ltab[data-l="${k}"] .dot`); d && d.classList.toggle('on', has);
+  });
+}
+function readLform(id) {
+  const o = {};
+  document.querySelectorAll(`#${id} .li`).forEach(el => {
+    const f = el.dataset.f + (el.dataset.i !== undefined ? ':' + el.dataset.i : '');
+    o[f] = o[f] || {};
+    if (el.value.trim()) o[f][el.dataset.l] = el.value.trim();
+  });
+  return o;
+}
+const hasAny = o => o && Object.keys(o).length > 0;
+
+async function viewAdminCourse(id) {
+  if (id === 'new') S.adminCourse = { course: { title: {}, desc: {}, published: false }, materials: [], questions: [] };
+  else { loading(); S.adminCourse = await adm('adminGetCourse', { courseId: id }); }
+  renderAdminCourse();
+}
+
+function renderAdminCourse() {
+  const d = S.adminCourse, c = d.course, isNew = !c.id;
+  render(adminHeader('courses') + `<main class="wrap">
+    <a class="link" href="#/admin">‹ 課程列表</a>
+    <h1>${isNew ? '新增課程' : esc(zh(c.title))}</h1>
+    <section class="card pad">
+      <h2 class="sec" style="margin-bottom:.6rem">基本資料</h2>
+      ${lform('cf', [{ f: 'title', label: '課程名稱', type: 'input', val: c.title, req: true }, { f: 'desc', label: '課程說明', type: 'textarea', val: c.desc }])}
+      <label class="chk"><input type="checkbox" id="cpub" ${c.published ? 'checked' : ''}> 上架（學員看得到這個課程）</label>
+      <div class="row-btns end"><button class="btn primary" id="csave" onclick="App.saveCourse()">${isNew ? '建立課程' : '儲存基本資料'}</button></div>
+    </section>
+    ${isNew ? '<p class="muted">建立課程後就可以上傳教材、新增測驗題目。</p>' : materialsSection(d) + questionsSection(d)}
+  </main>`);
+}
+
+async function saveCourse() {
+  const v = readLform('cf');
+  if (!hasAny(v.title)) return toast('請至少填一種語言的課程名稱');
+  const c = S.adminCourse.course;
+  $('#csave').disabled = true;
+  try {
+    const r = await adm('saveCourse', { course: { id: c.id, title: v.title, desc: v.desc, published: $('#cpub').checked } });
+    toast(c.id ? '已儲存' : '課程已建立，現在可以加入教材');
+    if (!c.id) go('#/admin/course/' + r.id);
+    else { S.adminCourse = await adm('adminGetCourse', { courseId: c.id }); renderAdminCourse(); }
+  } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); $('#csave') && ($('#csave').disabled = false); }
+}
+
+function matType(m) {
+  const c = m.content || {};
+  if (m.type === 'slides') return `${c.source === 'pdf' ? '簡報' : '圖片'} ${(c.pages || []).length} 頁`;
+  if (m.type === 'video') return '影片檔';
+  return c.kind === 'youtube' ? 'YouTube' : c.kind === 'drive' ? 'Drive 影片' : '外部連結';
+}
+function matThumb(m) {
+  const c = m.content || {};
+  if (m.type === 'slides' && c.pages && c.pages[0]) return `<img src="${imgUrl(c.pages[0], 300)}" alt="" onerror="this.remove()">🖼`;
+  if (m.type === 'video' && c.poster) return `<img src="${imgUrl(c.poster)}" alt="" onerror="this.remove()">▶`;
+  if (m.type === 'link' && c.kind === 'youtube') return `<img src="https://img.youtube.com/vi/${encodeURIComponent(c.vid)}/mqdefault.jpg" alt="" onerror="this.remove()">▶`;
+  return m.type === 'slides' ? '🖼' : '▶';
+}
+
+function materialsSection(d) {
+  return `<section class="card pad">
+    <div class="sec-head"><h2 class="sec">學習教材 <small class="muted">（學員依此順序觀看）</small></h2></div>
+    <div class="add-row">
+      <button class="btn" onclick="App.addMat('pdf')">＋ 簡報 (PDF)</button>
+      <button class="btn" onclick="App.addMat('images')">＋ 圖片</button>
+      <button class="btn" onclick="App.addMat('video')">＋ 影片檔</button>
+      <button class="btn" onclick="App.addMat('link')">＋ 影片連結</button>
+    </div>
+    <p class="hint">PowerPoint 請先「另存新檔 → PDF」再上傳，系統會把每一頁轉成圖片讓學員翻頁觀看。影片檔上限 ${VIDEO_MAX_MB}MB；更大的影片請放 YouTube（可設「不公開」）再貼連結。</p>
+    ${d.materials.length ? `<div class="mlist">${d.materials.map((m, i) => `<div class="mrow">
+      <div class="thumb">${matThumb(m)}</div>
+      <div class="mrow-main"><span class="tag">${matType(m)}</span> <b>${esc(zh(m.title) || '（未命名）')}</b>${langDots(m.title)}</div>
+      <div class="arow-act">${mvBtns('materials', m.id, i, d.materials.length)}
+        <button class="btn sm" onclick="App.previewMat('${m.id}')">預覽</button>
+        <button class="btn sm" onclick="App.editMat('${m.id}')">編輯</button>
+        <button class="btn sm danger" onclick="App.delMat('${m.id}')">刪除</button></div>
+    </div>`).join('')}</div>` : '<div class="empty">尚無教材</div>'}
+  </section>`;
+}
+
+function questionsSection(d) {
+  const n = d.questions.length;
+  return `<section class="card pad">
+    <div class="sec-head"><h2 class="sec">課後測驗 <small class="muted">${n} 題（單選）</small></h2>
+      <button class="btn primary sm" onclick="App.editQ()">＋ 新增題目</button></div>
+    ${n ? `<ol class="qlist">${d.questions.map((q, i) => `<li class="qrow"><div class="qflex">
+      <div class="arow-main"><b>${nl2br(zh(q.text))}</b>${langDots(q.text)}
+        <ul class="optlist">${q.options.map((o, k) => `<li class="${k === q.answer - 1 ? 'correct' : ''}">${String.fromCharCode(65 + k)}. ${esc(zh(o))}${k === q.answer - 1 ? ' ✓' : ''}</li>`).join('')}</ul></div>
+      <div class="arow-act">${mvBtns('questions', q.id, i, n)}
+        <button class="btn sm" onclick="App.editQ('${q.id}')">編輯</button>
+        <button class="btn sm danger" onclick="App.delQ('${q.id}')">刪除</button></div>
+    </div></li>`).join('')}</ol>` : '<div class="empty">尚無題目；沒有題目時學員頁面不會出現測驗。</div>'}
+  </section>`;
+}
+
+/* 教材上傳 */
+function parseVideoUrl(u) {
+  u = (u || '').trim();
+  if (!/^https?:\/\//i.test(u)) return null;
+  let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return { kind: 'youtube', vid: m[1], url: u };
+  m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([\w-]{20,})/);
+  if (m) return { kind: 'drive', vid: m[1], url: u };
+  return { kind: 'web', url: u };
+}
+
+function addMat(kind) {
+  const cfg = {
+    pdf: ['上傳簡報 (PDF)', 'application/pdf', ''],
+    images: ['上傳圖片（可一次選多張，依檔名排序成一組）', 'image/*', 'multiple'],
+    video: [`上傳影片檔（上限 ${VIDEO_MAX_MB}MB）`, 'video/*', ''],
+    link: ['加入影片連結', '', ''],
+  }[kind];
+  openModal(`<h3 style="margin-right:2rem">${cfg[0]}</h3>
+    ${lform('mf', [{ f: 'title', label: '教材標題（選填）', type: 'input' }])}
+    ${kind === 'link'
+      ? `<label class="fld"><span>影片網址 <em class="req">*</em></span><input id="murl" placeholder="YouTube 網址或 Google Drive 分享連結"></label>
+         <p class="hint">Google Drive 影片請先把共用設為「知道連結的任何人」。</p>`
+      : `<label class="fld"><span>選擇檔案 <em class="req">*</em></span><input type="file" id="mfile" accept="${cfg[1]}" ${cfg[2]}></label>`}
+    <div class="prog" id="mprog"></div>
+    <div class="row-btns end"><button class="btn" id="mcancel" onclick="App.closeModal()">取消</button>
+      <button class="btn primary" id="mgo" onclick="App.doAddMat('${kind}')">${kind === 'link' ? '加入' : '上傳'}</button></div>`);
+}
+
+function setProg(text, frac) {
+  const el = $('#mprog'); if (!el) return;
+  el.innerHTML = esc(text) + (frac !== undefined ? `<div class="bar2"><i style="width:${Math.round(frac * 100)}%"></i></div>` : '');
+}
+const blobToB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+const canvasBlob = (cv, type = 'image/jpeg', q = 0.85) => new Promise(res => cv.toBlob(res, type, q));
+
+function uploadBlob(blob, name, onProgress) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', API_BASE + '/upload');
+    x.setRequestHeader('Authorization', 'Bearer ' + S.etoken);
+    x.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+    x.setRequestHeader('X-File-Name', encodeURIComponent(name));
+    if (onProgress) x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => {
+      let r; try { r = JSON.parse(x.responseText); } catch (e) { return rej(new ApiErr('SERVER_ERROR', '上傳失敗（HTTP ' + x.status + '）')); }
+      if (!r.ok) {
+        if (r.error === 'AUTH') { clearEditor(); modalLock = false; toast('登入逾時，請重新登入'); go('#/admin'); }
+        return rej(new ApiErr(r.error, r.message));
+      }
+      res(r.data.fileId);
+    };
+    x.onerror = () => rej(new ApiErr('NETWORK'));
+    x.send(blob);
+  });
+}
+
+/* 從影片擷取一張封面（失敗就不放封面） */
+function videoPoster(file) {
+  return new Promise(res => {
+    const v = document.createElement('video'), url = URL.createObjectURL(file);
+    let done = false;
+    const end = b => { if (done) return; done = true; URL.revokeObjectURL(url); res(b); };
+    setTimeout(() => end(null), 10000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+    v.onseeked = () => {
+      try {
+        const scale = Math.min(1, 1280 / v.videoWidth);
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(v.videoWidth * scale); cv.height = Math.round(v.videoHeight * scale);
+        cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+        cv.toBlob(b => end(b), 'image/jpeg', 0.8);
+      } catch (e) { end(null); }
+    };
+    v.onerror = () => end(null);
+  });
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if ([...document.scripts].some(s => s.src === src)) return res();
+    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('無法載入 ' + src)); document.head.appendChild(s);
+  });
+}
+
+async function resizeImage(file) {
+  if (file.type === 'image/gif') return file;
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { bmp = await createImageBitmap(file); }
+  const scale = Math.min(1, IMG_MAX / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && file.size < 1.5e6 && /image\/(jpeg|png|webp)/.test(file.type)) return file;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+  return await canvasBlob(cv);
+}
+
+/* 同時最多 3 個上傳，結果保持原順序 */
+async function uploadPages(count, makeBlob, baseName, label) {
+  const ids = new Array(count); let done = 0; const inflight = new Set();
+  for (let k = 0; k < count; k++) {
+    setProg(`${label}：處理第 ${k + 1} / ${count} 頁…`, done / count);
+    const blob = await makeBlob(k);
+    const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const p = uploadBlob(blob, `${baseName}_${String(k + 1).padStart(3, '0')}.${ext}`)
+      .then(id => { ids[k] = id; done++; setProg(`${label}：已上傳 ${done} / ${count} 頁`, done / count); })
+      .finally(() => inflight.delete(p));
+    inflight.add(p);
+    if (inflight.size >= 3) await Promise.race(inflight);
+  }
+  await Promise.all(inflight);
+  if (ids.some(x => !x)) throw new Error('部分頁面上傳失敗');
+  return ids;
+}
+
+async function doAddMat(kind) {
+  const title = readLform('mf').title || {};
+  const btn = $('#mgo');
+  btn.disabled = true; $('#mcancel').disabled = true; modalLock = true;
+  try {
+    let mat;
+    if (kind === 'link') {
+      const info = parseVideoUrl($('#murl').value);
+      if (!info) throw new Error('請貼上 http 開頭的完整網址');
+      mat = { type: 'link', content: info };
+    } else {
+      const files = [...$('#mfile').files];
+      if (!files.length) throw new Error('請選擇檔案');
+      const base = files[0].name.replace(/\.[^.]+$/, '');
+      if (kind === 'pdf') {
+        setProg('載入 PDF 轉檔工具…');
+        await loadScript(PDFJS_BASE + 'pdf.min.js');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: await files[0].arrayBuffer() }).promise;
+        const pages = await uploadPages(pdf.numPages, async k => {
+          const page = await pdf.getPage(k + 1);
+          const vp1 = page.getViewport({ scale: 1 });
+          const vp = page.getViewport({ scale: Math.min(3, IMG_MAX / Math.max(vp1.width, vp1.height)) });
+          const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+          const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          return await canvasBlob(cv);
+        }, base, '簡報');
+        mat = { type: 'slides', content: { pages, source: 'pdf', name: files[0].name } };
+      } else if (kind === 'images') {
+        files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+        const pages = await uploadPages(files.length, k => resizeImage(files[k]), base, '圖片');
+        mat = { type: 'slides', content: { pages, source: 'images' } };
+      } else {
+        const f = files[0];
+        if (f.size > VIDEO_MAX_MB * 1048576) throw new Error(`影片 ${(f.size / 1048576).toFixed(1)}MB 超過 ${VIDEO_MAX_MB}MB 上限，請改用 YouTube 連結`);
+        setProg('擷取影片封面…');
+        const pb = await videoPoster(f);
+        const poster = pb ? await uploadBlob(pb, f.name.replace(/\.[^.]+$/, '') + '_poster.jpg') : '';
+        const mb = (f.size / 1048576).toFixed(1);
+        const fileId = await uploadBlob(f, f.name, fr => setProg(`上傳影片中（${mb}MB），請勿關閉視窗… ${Math.round(fr * 100)}%`, fr));
+        mat = { type: 'video', content: { fileId, poster, name: f.name, mime: f.type } };
+      }
+    }
+    setProg('儲存中…');
+    await adm('saveMaterial', { material: { courseId: S.adminCourse.course.id, title, ...mat } });
+    modalLock = false; closeModal();
+    toast('已新增教材');
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id });
+    renderAdminCourse();
+  } catch (e) {
+    modalLock = false;
+    if (e.code === 'AUTH') return;
+    setProg('');
+    $('#mprog') && ($('#mprog').innerHTML = `<span class="err">${esc(e.code ? adminErr(e) : e.message)}</span>`);
+    btn.disabled = false; $('#mcancel').disabled = false;
+  }
+}
+
+function findMat(id) { return S.adminCourse.materials.find(m => m.id === id); }
+function previewMat(id) {
+  const m = findMat(id); const keep = S.lang; S.lang = S.lang || 'en';
+  openModal(`<h3 style="margin-right:2rem">預覽</h3>${materialHtml(m, 'pv')}`, { wide: true });
+  S.lang = keep;
+}
+function editMat(id) {
+  const m = findMat(id);
+  openModal(`<h3 style="margin-right:2rem">編輯教材</h3>
+    ${lform('mf', [{ f: 'title', label: '教材標題', type: 'input', val: m.title }])}
+    ${m.type === 'link' ? `<label class="fld"><span>影片網址</span><input id="murl" value="${esc(m.content.url || '')}"></label>` : ''}
+    <p class="err" id="merr"></p>
+    <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="mgo" onclick="App.saveMatEdit('${id}')">儲存</button></div>`);
+}
+async function saveMatEdit(id) {
+  const m = findMat(id);
+  const mat = { id, type: m.type, title: readLform('mf').title || {} };
+  if (m.type === 'link') {
+    const info = parseVideoUrl($('#murl').value);
+    if (!info) return $('#merr').textContent = '請貼上 http 開頭的完整網址';
+    mat.content = info;
+  }
+  $('#mgo').disabled = true;
+  try {
+    await adm('saveMaterial', { material: mat });
+    closeModal(); toast('已儲存');
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
+  } catch (e) { if (e.code !== 'AUTH') { $('#merr').textContent = adminErr(e); $('#mgo').disabled = false; } }
+}
+async function delMat(id) {
+  if (!await ask('確定刪除這份教材？上傳的檔案也會一併刪除。')) return;
+  try {
+    await adm('deleteMaterial', { materialId: id }); toast('已刪除');
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
+  } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
+/* 題目編輯 */
+function editQ(id) {
+  const q = id ? S.adminCourse.questions.find(x => x.id === id) : null;
+  S.qdraft = q ? JSON.parse(JSON.stringify(q)) : { text: {}, options: [{}, {}, {}, {}], answer: 0 };
+  renderQModal('zh');
+}
+function renderQModal(al) {
+  const q = S.qdraft;
+  const inputs = (f, v, extra = '') => ED_LANGS.map(([k]) => `<input class="li" data-l="${k}" data-f="${f}" ${extra} value="${esc((v || {})[k] || '')}">`).join('');
+  openModal(`<h3 style="margin-right:2rem">${q.id ? '編輯題目' : '新增題目'}</h3>
+    <div class="lform" id="qf2" data-al="${al}">
+      <div class="ltabs">${ED_LANGS.map(([k, l]) => `<button type="button" class="ltab ${k === al ? 'on' : ''}" data-l="${k}" onclick="App.ltab('qf2','${k}')">${l}<i class="dot"></i></button>`).join('')}</div>
+      <p class="hint">切換上方語言分頁輸入各語言版本；正確答案各語言共用。</p>
+      <div class="fld"><span>題目 <em class="req">*</em></span>
+        ${ED_LANGS.map(([k]) => `<textarea class="li" data-l="${k}" data-f="text" rows="2">${esc((q.text || {})[k] || '')}</textarea>`).join('')}</div>
+      <div class="fld"><span>選項 <em class="req">*</em> <small class="muted">（點左側圓圈設定正確答案）</small></span>
+        ${q.options.map((o, k) => `<div class="optedit">
+          <input type="radio" name="qans" value="${k + 1}" ${q.answer === k + 1 ? 'checked' : ''} title="設為正確答案">
+          <span class="ol">${String.fromCharCode(65 + k)}</span>
+          ${inputs('opt', o, `data-i="${k}"`)}
+          ${q.options.length > 2 ? `<button type="button" class="btn sm ghost icon" onclick="App.qOpt(-1,${k})" title="移除">✕</button>` : ''}
+        </div>`).join('')}
+        ${q.options.length < 6 ? `<button type="button" class="btn sm" onclick="App.qOpt(1)">＋ 新增選項</button>` : ''}
+      </div>
+    </div>
+    <p class="err" id="qerr2"></p>
+    <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="qgo" onclick="App.saveQ()">儲存題目</button></div>`, { wide: true });
+}
+function syncQ() {
+  const v = readLform('qf2');
+  S.qdraft.text = v.text || {};
+  S.qdraft.options = S.qdraft.options.map((_, k) => v['opt:' + k] || {});
+  const c = document.querySelector('input[name=qans]:checked');
+  S.qdraft.answer = c ? +c.value : 0;
+  return document.getElementById('qf2').dataset.al;
+}
+function qOpt(dir, k) {
+  const al = syncQ(); const q = S.qdraft;
+  if (dir > 0) q.options.push({});
+  else {
+    q.options.splice(k, 1);
+    if (q.answer === k + 1) q.answer = 0; else if (q.answer > k + 1) q.answer--;
+  }
+  renderQModal(al);
+}
+async function saveQ() {
+  syncQ(); const q = S.qdraft;
+  const err = m => $('#qerr2').textContent = m;
+  if (!hasAny(q.text)) return err('請輸入題目（至少一種語言）');
+  if (!q.options.every(hasAny)) return err('每個選項都要填寫（至少一種語言），不要的選項請按 ✕ 移除');
+  if (!q.answer) return err('請點選左側圓圈設定正確答案');
+  $('#qgo').disabled = true;
+  try {
+    await adm('saveQuestion', { question: { id: q.id, courseId: S.adminCourse.course.id, text: q.text, options: q.options, answer: q.answer } });
+    closeModal(); toast('已儲存題目');
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
+  } catch (e) { if (e.code !== 'AUTH') { err(adminErr(e)); $('#qgo').disabled = false; } }
+}
+async function delQ(id) {
+  if (!await ask('確定刪除這一題？')) return;
+  try {
+    await adm('deleteQuestion', { questionId: id }); toast('已刪除');
+    S.adminCourse = await adm('adminGetCourse', { courseId: S.adminCourse.course.id }); renderAdminCourse();
+  } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
+/* 學員紀錄 */
+async function viewAdminReport() {
+  loading();
+  S.report = await adm('report');
+  S.rq = S.rq || { q: '', course: '', sort: 'lastLogin', dir: -1, open: {} };
+  const d = S.report;
+  render(adminHeader('report') + `<main class="wrap">
+    <div class="page-head"><h1>學員紀錄</h1>
+      <div class="row-btns" style="margin:0"><button class="btn sm" onclick="App.exportCsv('main')">⬇ 匯出目前表格</button><button class="btn sm" onclick="App.exportCsv('detail')">⬇ 匯出各課程明細</button></div></div>
+    <div id="rstats" class="stats"></div>
+    <div class="filters">
+      <input class="inp" id="rq" placeholder="搜尋護照號碼／姓名／地區" value="${esc(S.rq.q)}">
+      <select class="inp" id="rc"><option value="">全部課程（總計）</option>${d.courses.map(c => `<option value="${c.id}" ${S.rq.course === c.id ? 'selected' : ''}>${esc(zh(c.title))}</option>`).join('')}</select>
+      <button class="btn sm ghost" onclick="App.route()">↻ 重新整理</button>
+    </div>
+    <div class="card tbl-wrap" id="rtable"></div>
+    <p class="hint">點一列可展開該學員各課程的學習時間與分數。學習時間只計算學員停留在課程或測驗頁、且有操作（或正在看影片）的時間。</p>
+  </main>`);
+  $('#rq').addEventListener('input', e => { S.rq.q = e.target.value; renderReportTable(); });
+  $('#rc').addEventListener('change', e => { S.rq.course = e.target.value; renderReportTable(); });
+  renderReportTable();
+}
+
+function reportCols() {
+  const base = [['passport', '護照號碼'], ['name', '護照姓名'], ['area', '居住地區'], ['langZh', '語言'], ['loginCount', '登入次數', 1]];
+  if (!S.rq.course) return base.concat([['totalSeconds', '總學習時間', 1, 'dur'], ['lastScore', '最後測驗分數', 1, 'score'], ['lastQuizCourse', '最後測驗課程'], ['lastQuizAt', '最後測驗時間'], ['lastLogin', '最後登入']]);
+  return base.concat([['cSeconds', '本課學習時間', 1, 'dur'], ['cLast', '本課最後分數', 1, 'score'], ['cBest', '本課最高分', 1, 'score'], ['cAttempts', '測驗次數', 1], ['cLastStudy', '最後學習時間'], ['lastLogin', '最後登入']]);
+}
+
+function reportRows() {
+  const d = S.report, rq = S.rq, q = rq.q.trim().toUpperCase();
+  let rows = d.learners.map(L => {
+    const prog = d.progress.filter(p => p.passport === L.passport);
+    const r = { ...L, langZh: LANG_ZH[L.lang] || L.lang, prog, loginCount: +L.loginCount || 0, totalSeconds: +L.totalSeconds || 0 };
+    if (rq.course) {
+      const p = prog.find(x => x.courseId === rq.course) || {};
+      Object.assign(r, { cSeconds: +p.seconds || 0, cLast: p.lastScore ?? '', cBest: p.bestScore ?? '', cAttempts: +p.attempts || 0, cLastStudy: p.lastStudyAt || '' });
+    }
+    return r;
+  });
+  if (q) rows = rows.filter(r => [r.passport, r.name, r.area].some(v => String(v || '').toUpperCase().includes(q)));
+  const k = rq.sort, dir = rq.dir;
+  rows.sort((a, b) => {
+    let x = a[k], y = b[k];
+    const xe = x === '' || x == null, ye = y === '' || y == null;
+    if (xe || ye) return xe && ye ? 0 : xe ? 1 : -1;
+    if (typeof x === 'number' || !isNaN(+x) && !isNaN(+y) && k !== 'passport') { x = +x; y = +y; }
+    return (x > y ? 1 : x < y ? -1 : 0) * dir;
+  });
+  return rows;
+}
+
+function cellVal(r, c) {
+  const v = r[c[0]];
+  if (c[3] === 'dur') return fmtDur(v);
+  if (c[3] === 'score') return v === '' || v == null ? '—' : `<span class="score-b ${scoreCls(+v)}">${esc(v)}</span>`;
+  return v === '' || v == null ? '—' : esc(v);
+}
+
+function renderReportTable() {
+  const rows = reportRows(), cols = reportCols(), rq = S.rq, d = S.report;
+  const scored = rows.map(r => rq.course ? r.cLast : r.lastScore).filter(v => v !== '' && v != null);
+  const secs = rows.reduce((s, r) => s + (rq.course ? r.cSeconds : r.totalSeconds), 0);
+  $('#rstats').innerHTML = [
+    [rows.length, '學員人數'],
+    [rows.reduce((s, r) => s + r.loginCount, 0), '總登入次數'],
+    [(secs / 3600).toFixed(1), rq.course ? '本課學習總時數' : '學習總時數'],
+    [scored.length ? (scored.reduce((s, v) => s + +v, 0) / scored.length).toFixed(0) : '—', `平均最後分數（${scored.length} 人已測驗）`],
+  ].map(([b, s]) => `<div class="card stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const titleOf = id => zh((d.courses.find(c => c.id === id) || {}).title) || id + '（已刪除）';
+  $('#rtable').innerHTML = rows.length ? `<table class="tbl"><thead><tr>${cols.map(c =>
+      `<th data-k="${c[0]}" class="${rq.sort === c[0] ? 'sorted' + (rq.dir > 0 ? ' asc' : '') : ''}">${c[1]}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr class="main" data-p="${esc(r.passport)}">${cols.map(c => `<td class="${c[2] ? 'nr' : ''}">${cellVal(r, c)}</td>`).join('')}</tr>
+      ${rq.open[r.passport] ? `<tr class="detail"><td colspan="${cols.length}">
+        ${r.prog.length ? `<table class="sub"><thead><tr><th>課程</th><th>學習時間</th><th>最後分數</th><th>最高分</th><th>測驗次數</th><th>最後學習</th><th>最後測驗</th></tr></thead><tbody>
+        ${r.prog.map(p => `<tr><td>${esc(titleOf(p.courseId))}</td><td>${fmtDur(p.seconds)}</td><td>${cellVal(p, ['lastScore', '', 1, 'score'])}</td><td>${cellVal(p, ['bestScore', '', 1, 'score'])}</td><td>${+p.attempts || 0}</td><td>${esc(p.lastStudyAt || '—')}</td><td>${esc(p.lastQuizAt || '—')}</td></tr>`).join('')}
+        </tbody></table>` : '<span class="muted">尚無課程學習紀錄</span>'}
+        <div class="muted sm" style="margin-top:.4rem">首次登入：${esc(r.firstLogin || '—')}</div></td></tr>` : ''}`).join('')}</tbody></table>`
+    : '<div class="empty">沒有符合的學員</div>';
+  $$('#rtable th').forEach(th => th.onclick = () => {
+    const k = th.dataset.k; if (rq.sort === k) rq.dir = -rq.dir; else { rq.sort = k; rq.dir = -1; } renderReportTable();
+  });
+  $$('#rtable tr.main').forEach(tr => tr.onclick = () => { const p = tr.dataset.p; rq.open[p] = !rq.open[p]; renderReportTable(); });
+}
+
+function downloadCsv(name, rows) {
+  const csv = '﻿' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function exportCsv(kind) {
+  const today = new Date().toISOString().slice(0, 10);
+  const d = S.report;
+  if (kind === 'main') {
+    const cols = reportCols();
+    downloadCsv(`學員紀錄_${today}.csv`, [cols.map(c => c[1])].concat(reportRows().map(r => cols.map(c => {
+      const v = r[c[0]]; return c[3] === 'dur' ? fmtDur(v) : (v ?? '');
+    }))));
+  } else {
+    const titleOf = id => zh((d.courses.find(c => c.id === id) || {}).title) || id;
+    const nameOf = p => (d.learners.find(L => L.passport === p) || {}).name || '';
+    downloadCsv(`各課程學習明細_${today}.csv`, [['護照號碼', '護照姓名', '課程', '學習秒數', '學習時間', '最後分數', '最高分', '測驗次數', '最後學習時間', '最後測驗時間']]
+      .concat(d.progress.map(p => [p.passport, nameOf(p.passport), titleOf(p.courseId), p.seconds, fmtDur(p.seconds), p.lastScore, p.bestScore, p.attempts, p.lastStudyAt, p.lastQuizAt])));
+  }
+}
+
+/* 設定 */
+async function viewAdminSettings() {
+  loading();
+  const cfg = await api('getConfig', {}, { quiet: true });
+  render(adminHeader('settings') + `<main class="wrap narrow2">
+    <h1>設定</h1>
+    <section class="card pad">
+      <h2 class="sec">居住地區選項</h2>
+      <p class="hint">學員登入時「居住地區」欄位的建議選項，一行一個（學員仍可自行輸入其他地區）。</p>
+      <textarea class="inp" id="sareas" rows="9">${esc(cfg.areas.join('\n'))}</textarea>
+      <div class="row-btns end"><button class="btn primary" id="ssave" onclick="App.saveSettings()">儲存</button></div>
+    </section>
+    <section class="card pad">
+      <div class="sec-head"><h2 class="sec">編輯者帳號</h2><button class="btn primary sm" onclick="App.editEditor()">＋ 新增帳號</button></div>
+      <div id="edlist"><div class="muted">載入中…</div></div>
+    </section>
+  </main>`);
+  await loadEditors();
+}
+async function loadEditors() {
+  const d = await adm('listEditors');
+  S.editors = d;
+  $('#edlist').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>帳號</th><th>名稱</th><th>最後登入</th><th></th></tr></thead><tbody>
+    ${d.editors.map(e => `<tr><td>${esc(e.account)}${e.account === d.me ? ' <span class="tag ok">我</span>' : ''}</td><td>${esc(e.name)}</td><td>${esc(e.lastLogin || '—')}</td>
+      <td style="text-align:right"><button class="btn sm" onclick="App.editEditor('${esc(e.account)}')">修改</button>
+      ${e.account !== d.me ? `<button class="btn sm danger" onclick="App.delEditor('${esc(e.account)}')">刪除</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function editEditor(account) {
+  const e = account ? S.editors.editors.find(x => x.account === account) : null;
+  openModal(`<h3>${e ? '修改帳號' : '新增編輯者帳號'}</h3>
+    <label class="fld"><span>帳號</span><input id="ea" value="${esc(e ? e.account : '')}" ${e ? 'disabled' : ''} autocomplete="off"></label>
+    <label class="fld"><span>名稱</span><input id="en" value="${esc(e ? e.name : '')}"></label>
+    <label class="fld"><span>${e ? '新密碼（不改請留空）' : '密碼（至少 6 個字）'}</span><input id="ep" type="text" autocomplete="new-password"></label>
+    <p class="err" id="eerr"></p>
+    <div class="row-btns end"><button class="btn" onclick="App.closeModal()">取消</button><button class="btn primary" id="ego" onclick="App.saveEditor(${e ? 'false' : 'true'})">儲存</button></div>`);
+}
+async function saveEditor(isNew) {
+  $('#ego').disabled = true;
+  try {
+    await adm('saveEditor', { isNew, account: $('#ea').value.trim(), name: $('#en').value.trim(), password: $('#ep').value });
+    closeModal(); toast('已儲存'); loadEditors();
+  } catch (e) { if (e.code !== 'AUTH') { $('#eerr').textContent = adminErr(e); $('#ego').disabled = false; } }
+}
+async function delEditor(account) {
+  if (!await ask(`確定刪除編輯者「${esc(account)}」？`)) return;
+  try { await adm('deleteEditor', { account }); toast('已刪除'); loadEditors(); } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+}
+
+async function saveSettings() {
+  $('#ssave').disabled = true;
+  try { await adm('saveConfig', { areas: $('#sareas').value }); S.config = null; toast('已儲存'); }
+  catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
+  $('#ssave') && ($('#ssave').disabled = false);
+}
+
+/* ======================== 對外 ======================== */
+window.App = {
+  route, pickLang, setLang, logout, slide, fullscreen, play, closeModal,
+  retake: id => viewQuiz(id),
+  adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
+  editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker,
+};
+route();
+</script>
+</body>
+</html>
