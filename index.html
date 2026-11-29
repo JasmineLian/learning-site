@@ -238,6 +238,9 @@ section.card{margin-bottom:1.1rem}
 .qbulk #qdel{margin-left:auto}
 .qsel{width:1.15em;height:1.15em;margin-top:.2em;accent-color:var(--pri);flex:none;cursor:pointer}
 .qrow.on{background:#fef2f2}
+.tbl th.ck,.tbl td.ck{width:36px;padding-right:0;cursor:default}
+.tbl td.ck input,.tbl th.ck input{width:1.1em;height:1.1em;accent-color:var(--bad);cursor:pointer}
+.tbl tr.main.picked td{background:#fef2f2}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.8rem;max-height:62vh;overflow:auto;padding:.2rem}
 .acell{border:1px solid var(--line);border-radius:10px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}
 .acell.has{border-color:#86efac;background:#f0fdf4}
@@ -461,8 +464,8 @@ const L10N = {
     fbH: ['Sama sekali tidak', 'Kurang membantu', 'Biasa saja', 'Membantu', 'Sangat membantu'],
     fbImprove: 'Apakah materi kursus perlu diperbaiki?', fbI: ['Tidak perlu', 'Sebagian perlu diperbaiki', 'Perlu banyak perbaikan'],
     fbComment: 'Saran atau kesan (opsional)', fbCommentPh: 'Boleh ditulis dalam bahasa apa pun', fbSend: 'Kirim',
-    fbThanks: 'Terima kasih atas masukan Anda!', fbEdit: 'Ubah', fbNeed: 'Silakan jawab dua pertanyaan pertama.',
-    lockedHint: 'Lihat semua halaman materi dan putar semua video untuk membuka kuis.', viewedOf: 'Sudah dilihat {a} / {b}',
+    fbThanks: 'Terima kasih atas masukan Anda!', fbEdit: 'Ubah', fbNeed: 'Silakan pilih seberapa membantu kursus ini.',
+    lockedHint: 'Lihat slide sampai halaman terakhir untuk membuka kuis.', viewedOf: 'Sudah dilihat {a} / {b}',
     matDone: 'Selesai', viewProgress: 'Materi {p}%',
     sessionExpired: 'Sesi berakhir. Silakan masuk kembali.', submitting: 'Mengirim…', fullscreen: 'Layar penuh',
   },
@@ -486,8 +489,8 @@ const L10N = {
     fbH: ['Hoàn toàn không', 'Ít giúp ích', 'Bình thường', 'Có ích', 'Rất có ích'],
     fbImprove: 'Tài liệu khóa học có cần cải thiện không?', fbI: ['Không cần', 'Cần cải thiện một phần', 'Cần cải thiện nhiều'],
     fbComment: 'Góp ý hoặc cảm nhận (không bắt buộc)', fbCommentPh: 'Có thể viết bằng bất kỳ ngôn ngữ nào', fbSend: 'Gửi',
-    fbThanks: 'Cảm ơn bạn đã góp ý!', fbEdit: 'Sửa', fbNeed: 'Vui lòng trả lời hai câu hỏi đầu tiên.',
-    lockedHint: 'Hãy xem hết tất cả các trang và bấm xem tất cả video để mở bài kiểm tra.', viewedOf: 'Đã xem {a} / {b}',
+    fbThanks: 'Cảm ơn bạn đã góp ý!', fbEdit: 'Sửa', fbNeed: 'Vui lòng chọn mức độ hữu ích của khóa học.',
+    lockedHint: 'Hãy xem bài giảng đến trang cuối cùng để mở bài kiểm tra.', viewedOf: 'Đã xem {a} / {b}',
     matDone: 'Đã xem', viewProgress: 'Tài liệu {p}%',
     sessionExpired: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', submitting: 'Đang gửi…', fullscreen: 'Toàn màn hình',
   },
@@ -511,8 +514,8 @@ const L10N = {
     fbH: ['Not at all', 'A little', 'Somewhat', 'Helpful', 'Very helpful'],
     fbImprove: 'Do the course materials need improvement?', fbI: ['No', 'Some parts', 'Yes, a lot'],
     fbComment: 'Suggestions or comments (optional)', fbCommentPh: 'You can write in any language', fbSend: 'Send',
-    fbThanks: 'Thank you for your feedback!', fbEdit: 'Edit', fbNeed: 'Please answer the first two questions.',
-    lockedHint: 'View every page and play every video to unlock the quiz.', viewedOf: 'Viewed {a} / {b}',
+    fbThanks: 'Thank you for your feedback!', fbEdit: 'Edit', fbNeed: 'Please choose how helpful the course was.',
+    lockedHint: 'Go through the slides to the last page to unlock the quiz.', viewedOf: 'Viewed {a} / {b}',
     matDone: 'Done', viewProgress: 'Materials {p}%',
     sessionExpired: 'Session expired. Please sign in again.', submitting: 'Submitting…', fullscreen: 'Fullscreen',
   },
@@ -520,7 +523,7 @@ const L10N = {
 
 /* ======================== 狀態 ======================== */
 const S = {
-  editors: null,
+  editors: null, vPct: {}, pvSeen: {},
   lang: localStorage.getItem('ls_lang') || '',
   ltoken: '', learner: null, etoken: '', editorName: '',
   config: null, course: null, adminCourse: null, report: null, rq: null, qdraft: null,
@@ -956,8 +959,41 @@ document.addEventListener('keydown', e => {
 
 function videoHtml(c, mid) {
   if (!c.fileId) return '';
-  return `<div class="player playing"><video controls playsinline preload="metadata" ${c.poster ? `poster="${imgUrl(c.poster)}"` : ''}
-    src="${imgUrl(c.fileId)}" onplay="App.tracker.media();App.seen('${mid}:v')"></video></div>`;
+  return `<div class="player playing"><video controls playsinline preload="metadata" data-mid="${mid}" ${c.poster ? `poster="${imgUrl(c.poster)}"` : ''}
+    src="${imgUrl(c.fileId)}" onplay="App.tracker.media()" onloadedmetadata="App.vMeta(this)" ontimeupdate="App.vTime(this)" onpause="App.vSave(this)"></video></div>`;
+}
+
+/* 影片要「看到結尾」才算看完：只累計正常播放的進度，往後拖曳跳過的部分不算 */
+const vKey = mid => S.learner && !views.preview ? `ls_vw_${S.learner.passport}_${mid}` : '';
+function vMeta(v) {
+  const mid = v.dataset.mid, k = vKey(mid);
+  v._max = 0; v._last = 0;
+  if (k) {
+    const saved = +localStorage.getItem(k) || 0;
+    if (saved > 0) { v._max = saved; v._saved = saved; if (saved > 2 && saved < v.duration - 3) { v.currentTime = saved; v._last = saved; } }
+  }
+  vUpdate(v);
+}
+function vTime(v) {
+  const now = v.currentTime, last = v._last || 0;
+  if (now >= last && now - last < 3 && now <= (v._max || 0) + 3) v._max = Math.max(v._max || 0, now);
+  v._last = now;
+  if (Math.abs(v._max - (v._saved || 0)) >= 5) vSave(v);
+  vUpdate(v);
+}
+function vSave(v) { // 記住看到哪裡，下次從這裡繼續
+  const k = vKey(v.dataset.mid); if (!k || !v._max) return;
+  v._saved = v._max; try { localStorage.setItem(k, String(Math.floor(v._max))); } catch (e) {}
+}
+function vUpdate(v) {
+  const mid = v.dataset.mid, dur = v.duration || 0;
+  if (!mid || !dur || !isFinite(dur)) return;
+  if (v._max >= dur - 2 || v._max / dur >= 0.97) { views.mark(`${mid}:v`); return; }
+  const pct = Math.floor(v._max / dur * 100);
+  if (pct === S.vPct[mid]) return;
+  S.vPct[mid] = pct;
+  const el = document.querySelector(`[data-mstat="${mid}"]`);
+  if (el && views.set && !views.set.has(`${mid}:v`)) el.innerHTML = pct ? `<span class="mbadge">▶ ${pct}%</span>` : '';
 }
 
 function playerHtml(kind, vid, key, mid = '') {
@@ -981,8 +1017,8 @@ function play(id) {
 
 /* 看完才能作答：記錄看過的頁面與點過的影片 */
 const views = {
-  cid: null, set: null, pending: new Set(), timer: null,
-  start(cid, set) { this.cid = cid; this.set = set; },
+  cid: null, set: null, d: null, preview: false, pending: new Set(), timer: null,
+  start(cid, set, d, preview = false, href = '') { this.cid = cid; this.set = set; this.d = d; this.preview = preview; this.href = href; },
   mark(item) {
     if (!this.cid || !this.set || this.set.has(item)) return;
     this.set.add(item); this.pending.add(item);
@@ -991,19 +1027,20 @@ const views = {
   },
   flush() {
     clearTimeout(this.timer);
+    if (this.preview) { this.pending.clear(); return; } // 預覽不寫入
     if (!this.cid || !this.pending.size || !S.ltoken) return;
     const items = [...this.pending], cid = this.cid; this.pending.clear();
     api('markViewed', { courseId: cid, items }, { keepalive: true, quiet: true })
       .catch(() => { if (this.cid === cid) items.forEach(i => this.pending.add(i)); });
   },
-  stop() { this.flush(); this.cid = null; this.set = null; },
+  stop() { this.flush(); this.cid = null; this.set = null; this.d = null; this.preview = false; },
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) views.flush(); });
 window.addEventListener('pagehide', () => views.flush());
 
 function reqItems(m) {
   const c = m.content || {};
-  return m.type === 'slides' ? (c.pages || []).map((_, k) => `${m.id}:${k}`) : [`${m.id}:v`];
+  return m.type === 'slides' ? (c.pages || []).map((_, k) => `${m.id}:${k}`) : []; // 只有簡報／圖片列入作答條件
 }
 function viewStat(d) {
   const all = d.materials.flatMap(reqItems), seen = d.seen || new Set();
@@ -1011,28 +1048,34 @@ function viewStat(d) {
   return { n, total: all.length, done: n >= all.length };
 }
 function matBadge(m, seen) {
+  if (m.type !== 'slides') return seen.has(`${m.id}:v`) ? `<span class="mbadge ok">✓ ${t('matDone')}</span>`
+    : S.vPct[m.id] ? `<span class="mbadge">▶ ${S.vPct[m.id]}%</span>` : '';
   const it = reqItems(m), n = it.filter(x => seen.has(x)).length;
   if (n >= it.length) return `<span class="mbadge ok">✓ ${t('matDone')}</span>`;
+  if (m.type === 'video' && S.vPct[m.id]) return `<span class="mbadge">▶ ${S.vPct[m.id]}%</span>`;
   return it.length > 1 ? `<span class="mbadge">${n} / ${it.length}</span>` : '';
 }
-function quizCtaHtml(d) {
+function quizCtaHtml(d, href, preview) {
   if (!d.questions.length) return '';
+  href = href || `#/quiz/${d.course.id}`;
   const p = d.progress, st = viewStat(d), nq = t('nQuestions', { n: d.questions.length });
   if (!st.done) return `<section class="card quiz-cta locked" id="qcta">
     <div style="flex:1;min-width:220px"><h3>🔒 ${t('quiz')} · ${nq}</h3>
       <p class="muted sm">${t('lockedHint')}</p>
       <div class="vbar"><i style="width:${Math.floor(st.n / st.total * 100)}%"></i></div>
       <p class="muted sm">${t('viewedOf', { a: st.n, b: st.total })}</p></div>
-    <button class="btn lg" disabled>${t('startQuiz')}</button></section>`;
+    <div style="display:flex;flex-direction:column;gap:.4rem;align-items:flex-end">
+      <button class="btn lg" disabled>${t('startQuiz')}</button>
+      ${preview ? `<a class="sm" href="${href}">（編輯者）略過限制直接試做</a>` : ''}</div></section>`;
   return `<section class="card quiz-cta" id="qcta">
     <div><h3>📝 ${t('quiz')} · ${nq}</h3>
       <p class="muted sm">${p.lastScore !== '' ? `${t('lastScore')}: <b>${p.lastScore}</b>` : t('quizHint')}</p></div>
-    <a class="btn primary lg" href="#/quiz/${d.course.id}">${p.attempts ? t('retake') : t('startQuiz')}</a></section>`;
+    <a class="btn primary lg" href="${href}">${p.attempts ? t('retake') : t('startQuiz')}</a></section>`;
 }
 function refreshViewUI() {
-  const d = S.course; if (!d || !d.seen) return;
+  const d = views.d; if (!d || !d.seen) return;
   d.materials.forEach(m => { const el = document.querySelector(`[data-mstat="${m.id}"]`); if (el) el.innerHTML = matBadge(m, d.seen); });
-  const q = $('#qcta'); if (q) q.outerHTML = quizCtaHtml(d);
+  const q = $('#qcta'); if (q) q.outerHTML = quizCtaHtml(d, views.href, views.preview);
 }
 
 async function viewCourse(id) {
@@ -1049,7 +1092,7 @@ async function viewCourse(id) {
     ${feedbackHtml(d.course.id, d.feedback)}
   </main>${unitsFooter('', true)}`);
   tracker.start(id);
-  views.start(id, d.seen);
+  views.start(id, d.seen, d);
   $$('.slides').forEach(el => el.dataset.mid && views.mark(`${el.dataset.mid}:0`)); // 第 1 頁一打開就算看過
 }
 
@@ -1129,7 +1172,7 @@ function feedbackHtml(cid, fb, preview) {
   const L = L10N[S.lang] || L10N.en, pv = preview ? 1 : 0;
   if (fb && !S.fbEdit) return `<section class="card pad fb" id="fbbox"><div class="fb-done">
     <div><h3 style="margin:0">💬 ${t('fbThanks')}</h3>
-      <p class="muted sm" style="margin:.3rem 0 0">${FB_EMOJI[fb.helpful - 1]} ${esc(L.fbH[fb.helpful - 1])} · ${esc(L.fbI[fb.improve - 1])}</p></div>
+      <p class="muted sm" style="margin:.3rem 0 0">${FB_EMOJI[fb.helpful - 1]} ${esc(L.fbH[fb.helpful - 1])}${fb.improve ? ' · ' + esc(L.fbI[fb.improve - 1]) : ''}</p></div>
     <button class="btn sm" onclick="App.fbEdit('${cid}', ${pv})">${t('fbEdit')}</button></div></section>`;
   if (!S.fbDraft || S.fbDraft.cid !== cid) S.fbDraft = { cid, helpful: fb ? fb.helpful : 0, improve: fb ? fb.improve : 0, comment: fb ? fb.comment : '' };
   const d = S.fbDraft;
@@ -1137,7 +1180,7 @@ function feedbackHtml(cid, fb, preview) {
     <h3>💬 ${t('fbTitle')}</h3>
     <div class="fbq">${t('fbHelpful')}</div>
     <div class="scale">${L.fbH.map((lab, i) => `<button type="button" class="${d.helpful === i + 1 ? 'on' : ''}" onclick="App.fbPick('helpful', ${i + 1}, this)"><span class="em">${FB_EMOJI[i]}</span>${esc(lab)}</button>`).join('')}</div>
-    <div class="fbq">${t('fbImprove')}</div>
+    <div class="fbq">${t('fbImprove')} <small class="muted" style="font-weight:400">(${t('optional')})</small></div>
     <div class="pills">${L.fbI.map((lab, i) => `<button type="button" class="${d.improve === i + 1 ? 'on' : ''}" onclick="App.fbPick('improve', ${i + 1}, this)">${esc(lab)}</button>`).join('')}</div>
     <div class="fbq">${t('fbComment')}</div>
     <textarea id="fbc" rows="3" maxlength="2000" placeholder="${esc(t('fbCommentPh'))}">${esc(d.comment)}</textarea>
@@ -1146,8 +1189,9 @@ function feedbackHtml(cid, fb, preview) {
   </section>`;
 }
 function fbPick(k, v, btn) {
+  if (k === 'improve' && S.fbDraft.improve === v) v = 0; // 選填題：再點一次可取消
   S.fbDraft[k] = v;
-  btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
+  btn.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', !!v && b === btn));
   $('#fberr').textContent = '';
 }
 function fbEdit(cid, preview) {
@@ -1156,13 +1200,13 @@ function fbEdit(cid, preview) {
 }
 async function fbSend(cid, preview) {
   const d = S.fbDraft; d.comment = $('#fbc').value.trim();
-  if (!d.helpful || !d.improve) return $('#fberr').textContent = t('fbNeed');
+  if (!d.helpful) return $('#fberr').textContent = t('fbNeed');
   let fb;
-  if (preview) { fb = { helpful: d.helpful, improve: d.improve, comment: d.comment }; S.pvFb = fb; toast('預覽模式：回饋不會送出'); }
+  if (preview) { fb = { helpful: d.helpful, improve: d.improve || null, comment: d.comment }; S.pvFb = fb; toast('預覽模式：回饋不會送出'); }
   else {
     const btn = $('#fbgo'); btn.disabled = true;
     try {
-      fb = (await api('submitFeedback', { courseId: cid, helpful: d.helpful, improve: d.improve, comment: d.comment, lang: S.lang })).feedback;
+      fb = (await api('submitFeedback', { courseId: cid, helpful: d.helpful, improve: d.improve || null, comment: d.comment, lang: S.lang })).feedback;
       S.course.feedback = fb;
     } catch (e) { if (e.code !== 'AUTH') { $('#fberr').textContent = learnerErr(e); btn.disabled = false; } return; }
   }
@@ -1940,23 +1984,26 @@ async function viewPreview(id, quiz) {
   if (S.langBak === undefined) S.langBak = S.lang;
   S.lang = S.pvLang || 'id';
   const c = S.adminCourse.course;
-  const d = { ...S.adminCourse, questions: S.adminCourse.questions.filter(q => matForLang(q, S.lang)) };
+  const d = { ...S.adminCourse, questions: S.adminCourse.questions.filter(q => matForLang(q, S.lang)),
+              materials: S.adminCourse.materials.filter(m => matForLang(m, S.lang)), progress: { lastScore: '', attempts: 0 } };
+  d.seen = S.pvSeen[id] = S.pvSeen[id] || new Set(); // 預覽中的觀看進度（只存在這個分頁）
   const bar = `<header class="bar pv-bar"><div class="bar-in">
     <div><b>👁 學員視角預覽</b><small>不會記錄學習時間和分數${c.published ? '' : '・此課程尚未上架，學員還看不到'}</small></div>
     <div class="bar-act">
       <select class="lang-sel" onchange="App.pvLang(this.value)">${PV_LANGS.map(([k, l]) => `<option value="${k}" ${k === S.lang ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <button class="btn sm ghost" onclick="App.pvReset('${id}')" title="清除預覽中的觀看進度">↺ 重設進度</button>
       <a class="btn sm" href="#/admin/course/${id}">‹ 回編輯</a>
     </div></div></header>`;
   if (!quiz) {
     render(bar + `<main class="wrap">
       <h1 class="ctitle">${esc(tr(c.title))}</h1>
       ${tr(c.desc) ? `<p class="cdesc">${nl2br(tr(c.desc))}</p>` : ''}
-      <div class="mats">${d.materials.filter(m => matForLang(m, S.lang)).map((m, i) => materialHtml(m, i)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
-      ${d.questions.length ? `<section class="card quiz-cta">
-        <div><h3>📝 ${t('quiz')} · ${t('nQuestions', { n: d.questions.length })}</h3><p class="muted sm">${t('quizHint')}</p></div>
-        <a class="btn primary lg" href="#/admin/preview/${id}/quiz">${t('startQuiz')}</a></section>` : ''}
+      <div class="mats">${d.materials.map((m, i) => materialHtml(m, i, d.seen)).join('') || `<div class="card empty">${t('noMaterials')}</div>`}</div>
+      ${quizCtaHtml(d, `#/admin/preview/${id}/quiz`, true)}
       ${feedbackHtml(id, S.pvFb, true)}
     </main>`);
+    views.start('pv_' + id, d.seen, d, true, `#/admin/preview/${id}/quiz`);
+    $$('.slides').forEach(el => el.dataset.mid && views.mark(`${el.dataset.mid}:0`));
     return;
   }
   if (!d.questions.length) return go('#/admin/preview/' + id);
@@ -2005,6 +2052,7 @@ async function viewPreview(id, quiz) {
   });
 }
 function pvLang(l) { S.pvLang = l; route(); }
+function pvReset(id) { S.pvSeen[id] = new Set(); S.vPct = {}; route(); }
 
 /* 學員紀錄 */
 async function viewAdminReport() {
@@ -2020,6 +2068,7 @@ async function viewAdminReport() {
       <input class="inp" id="rq" placeholder="搜尋護照號碼／姓名／地區" value="${esc(S.rq.q)}">
       <select class="inp" id="rc"><option value="">全部課程（總計）</option>${d.courses.map(c => `<option value="${c.id}" ${S.rq.course === c.id ? 'selected' : ''}>${esc(zh(c.title))}</option>`).join('')}</select>
       <button class="btn sm ghost" onclick="App.route()">↻ 重新整理</button>
+      <button class="btn sm danger" id="rdel" disabled onclick="App.delLearners()" style="margin-left:auto">🗑 刪除已選（0）</button>
     </div>
     <div class="card tbl-wrap" id="rtable"></div>
     <p class="hint">點一列可展開該學員各課程的學習時間與分數。學習時間只計算學員停留在課程或測驗頁、且有操作（或正在看影片）的時間。</p>
@@ -2076,19 +2125,39 @@ function renderReportTable() {
     [scored.length ? (scored.reduce((s, v) => s + +v, 0) / scored.length).toFixed(0) : '—', `平均最後分數（${scored.length} 人已測驗）`],
   ].map(([b, s]) => `<div class="card stat"><b>${b}</b><span>${s}</span></div>`).join('');
   const titleOf = id => zh((d.courses.find(c => c.id === id) || {}).title) || id + '（已刪除）';
-  $('#rtable').innerHTML = rows.length ? `<table class="tbl"><thead><tr>${cols.map(c =>
+  rq.sel = rq.sel || new Set();
+  const allOn = rows.length && rows.every(r => rq.sel.has(r.passport));
+  $('#rtable').innerHTML = rows.length ? `<table class="tbl"><thead><tr><th class="ck"><input type="checkbox" id="rall" ${allOn ? 'checked' : ''} title="全選目前列表"></th>${cols.map(c =>
       `<th data-k="${c[0]}" class="${rq.sort === c[0] ? 'sorted' + (rq.dir > 0 ? ' asc' : '') : ''}">${c[1]}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(r => `<tr class="main" data-p="${esc(r.passport)}">${cols.map(c => `<td class="${c[2] ? 'nr' : ''}">${cellVal(r, c)}</td>`).join('')}</tr>
-      ${rq.open[r.passport] ? `<tr class="detail"><td colspan="${cols.length}">
+    <tbody>${rows.map(r => `<tr class="main ${rq.sel.has(r.passport) ? 'picked' : ''}" data-p="${esc(r.passport)}"><td class="ck"><input type="checkbox" class="rsel" value="${esc(r.passport)}" ${rq.sel.has(r.passport) ? 'checked' : ''}></td>${cols.map(c => `<td class="${c[2] ? 'nr' : ''}">${cellVal(r, c)}</td>`).join('')}</tr>
+      ${rq.open[r.passport] ? `<tr class="detail"><td colspan="${cols.length + 1}">
         ${r.prog.length ? `<table class="sub"><thead><tr><th>課程</th><th>學習時間</th><th>最後分數</th><th>最高分</th><th>測驗次數</th><th>最後學習</th><th>最後測驗</th></tr></thead><tbody>
         ${r.prog.map(p => `<tr><td>${esc(titleOf(p.courseId))}</td><td>${fmtDur(p.seconds)}</td><td>${cellVal(p, ['lastScore', '', 1, 'score'])}</td><td>${cellVal(p, ['bestScore', '', 1, 'score'])}</td><td>${+p.attempts || 0}</td><td>${esc(p.lastStudyAt || '—')}</td><td>${esc(p.lastQuizAt || '—')}</td></tr>`).join('')}
         </tbody></table>` : '<span class="muted">尚無課程學習紀錄</span>'}
         <div class="muted sm" style="margin-top:.4rem">首次登入：${esc(r.firstLogin || '—')}</div></td></tr>` : ''}`).join('')}</tbody></table>`
     : '<div class="empty">沒有符合的學員</div>';
-  $$('#rtable th').forEach(th => th.onclick = () => {
+  $$('#rtable th[data-k]').forEach(th => th.onclick = () => {
     const k = th.dataset.k; if (rq.sort === k) rq.dir = -rq.dir; else { rq.sort = k; rq.dir = -1; } renderReportTable();
   });
-  $$('#rtable tr.main').forEach(tr => tr.onclick = () => { const p = tr.dataset.p; rq.open[p] = !rq.open[p]; renderReportTable(); });
+  $$('#rtable tr.main').forEach(tr => tr.onclick = e => {
+    if (e.target.closest('.ck')) return;
+    const p = tr.dataset.p; rq.open[p] = !rq.open[p]; renderReportTable();
+  });
+  $$('#rtable .rsel').forEach(cb => cb.onchange = () => { cb.checked ? rq.sel.add(cb.value) : rq.sel.delete(cb.value); renderReportTable(); });
+  const ra = $('#rall'); if (ra) ra.onchange = () => { rows.forEach(r => ra.checked ? rq.sel.add(r.passport) : rq.sel.delete(r.passport)); renderReportTable(); };
+  const known = new Set(d.learners.map(L => L.passport)); [...rq.sel].forEach(p => known.has(p) || rq.sel.delete(p));
+  const btn = $('#rdel'); if (btn) { btn.disabled = !rq.sel.size; btn.textContent = `🗑 刪除已選（${rq.sel.size}）`; }
+}
+
+async function delLearners() {
+  const sel = [...(S.rq.sel || [])]; if (!sel.length) return;
+  const names = sel.slice(0, 5).map(p => { const L = S.report.learners.find(x => x.passport === p); return `${esc(L ? L.name : '')}（${esc(p)}）`; }).join('、');
+  if (!await ask(`確定刪除 ${sel.length} 位學員的所有紀錄？<br><span class="muted sm">${names}${sel.length > 5 ? ' 等' : ''}</span><br><br>
+    會一併刪除登入紀錄、學習時間、測驗分數、回饋與觀看進度，刪除後無法復原。學員之後仍可用同一本護照登入，但會當成新學員。`, '確定刪除')) return;
+  try {
+    const r = await adm('deleteLearners', { passports: sel });
+    S.rq.sel = new Set(); toast(`已刪除 ${r.deleted} 位學員的紀錄`); route();
+  } catch (e) { if (e.code !== 'AUTH') toast(adminErr(e)); }
 }
 
 function downloadCsv(name, rows) {
@@ -2157,7 +2226,7 @@ function renderFbList() {
     <div class="fbmeta"><b style="color:var(--ink)">${esc(fbCourseName(r.courseId))}</b>
       <span>${esc(r.name)}（${esc(r.passport)}）</span><span>${LANG_ZH[r.lang] || ''}</span><span>${esc(r.updatedAt)}</span></div>
     <div>${FB_EMOJI[r.helpful - 1]} <b>${FB_ZH_H[r.helpful - 1]}</b>（${r.helpful} 分）
-      <span class="tag ${['ok', 'warn', 'bad'][r.improve - 1]}" style="margin-left:.4rem">${FB_ZH_I[r.improve - 1]}</span></div>
+      ${r.improve ? `<span class="tag ${['ok', 'warn', 'bad'][r.improve - 1]}" style="margin-left:.4rem">${FB_ZH_I[r.improve - 1]}</span>` : '<span class="tag" style="margin-left:.4rem">改進：未填</span>'}</div>
     ${r.comment ? `<div class="fbcomment">${nl2br(r.comment)}
       <div style="margin-top:.4rem"><a class="sm" href="https://translate.google.com/?sl=auto&tl=zh-TW&op=translate&text=${encodeURIComponent(r.comment)}" target="_blank" rel="noopener">翻譯成中文 ↗</a></div></div>` : ''}
   </div>`).join('') : '<div class="card empty">目前沒有符合的回饋</div>';
@@ -2166,7 +2235,7 @@ function exportFb() {
   downloadCsv(`學員回饋_${new Date().toISOString().slice(0, 10)}.csv`,
     [['課程', '護照號碼', '護照姓名', '居住地區', '語言', '幫助程度(1-5)', '幫助程度', '教材是否需改進', '心得', '最後更新']]
       .concat(fbRows().map(r => [fbCourseName(r.courseId), r.passport, r.name, r.area, LANG_ZH[r.lang] || '', r.helpful,
-        FB_ZH_H[r.helpful - 1], FB_ZH_I[r.improve - 1], r.comment, r.updatedAt])));
+        FB_ZH_H[r.helpful - 1], r.improve ? FB_ZH_I[r.improve - 1] : '未填', r.comment, r.updatedAt])));
 }
 
 /* 設定 */
@@ -2231,7 +2300,8 @@ window.App = {
   retake: id => viewQuiz(id),
   adminLogout, move, delCourse, ltab, saveCourse, addMat, doAddMat, previewMat, editMat, saveMatEdit, delMat,
   editQ, qOpt, saveQ, delQ, exportCsv, saveSettings, editEditor, saveEditor, delEditor, tracker, pvLang, pageAudio, paOne, paBatch, paDel, fbPick, fbEdit, fbSend, exportFb,
-  seen: item => views.mark(item), importQ, qTemplate, qParse, qDoImport, flyer, qSelChange, qSelAll, qSelLang, delQs,
+  seen: item => views.mark(item), importQ, qTemplate, qParse, qDoImport, flyer, qSelChange, qSelAll, qSelLang, delQs, delLearners,
+  vMeta, vTime, vSave, pvReset,
 };
 route();
 </script>
